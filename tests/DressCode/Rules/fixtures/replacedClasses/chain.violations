@@ -1,0 +1,5 @@
+6: Class `App\Oldest` is replaced by `App\Current`.
+8: Class `App\Oldest` is replaced by `App\Current`.
+8: Class `App\Old` is replaced by `App\Current`.
+8: Class `App\Ping` is replaced by `App\Pong`, but class `App\Pong` does not exist in the project.
+10: Class `App\Oldest` is replaced by `App\Current`.
