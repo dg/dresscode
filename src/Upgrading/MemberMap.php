@@ -34,7 +34,7 @@ final readonly class MemberMap
 
 	/**
 	 * The map of the decision as the project resolved it, with what the rule keeps of each value; without `$convert` the
-	 * value as the grammar reads it.
+	 * value as the grammar reads it. A key of a class replacedClasses replaces knows the class written instead.
 	 * @template V
 	 * @param  ?\Closure(mixed, MemberPattern, string): V  $convert  given the value, the pattern and the key as written
 	 * @return ($convert is null ? self<mixed> : self<V>)
@@ -46,6 +46,7 @@ final readonly class MemberMap
 			$convert,
 			fn(string $key) => $values->getEntryDecision($path, $key),
 			fn(string $key) => $values->getEntryOrigin($path, $key),
+			array_map(fn(array $end) => $end[0], MemberMapGrammar::readReplacedClasses($values)),
 		);
 	}
 
@@ -69,9 +70,16 @@ final readonly class MemberMap
 	 * @param  ?\Closure(mixed, MemberPattern, string): V  $convert
 	 * @param  \Closure(string): string  $decide  the key as written => the decision its entry is reported under
 	 * @param  ?\Closure(string): ?Layer  $findOrigin  the key as written => the section of the upgrading data that laid it
+	 * @param  array<string, string>  $successors  lowercased class => the class replacedClasses writes instead
 	 * @return self<V>
 	 */
-	private static function build(array $entries, ?\Closure $convert, \Closure $decide, ?\Closure $findOrigin = null): self
+	private static function build(
+		array $entries,
+		?\Closure $convert,
+		\Closure $decide,
+		?\Closure $findOrigin = null,
+		array $successors = [],
+	): self
 	{
 		$byName = [];
 		foreach ($entries as $key => $value) {
@@ -80,6 +88,7 @@ final readonly class MemberMap
 			}
 
 			$pattern = MemberPattern::fromKey((string) $key);
+			$pattern = $pattern->withSuccessor($successors[strtolower($pattern->class)] ?? null);
 			$byName[$pattern->getLookupName()][] = new MemberMapEntry(
 				$pattern,
 				$convert === null ? $value : $convert($value, $pattern, (string) $key),

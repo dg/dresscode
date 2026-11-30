@@ -1,0 +1,33 @@
+<?php
+// {"api": {"replacedClasses": {"Acme\\Legacy\\Range": "Acme\\Range", "Acme\\Legacy\\Mapper": "Acme\\Mapper", "Acme\\Layout": "Acme\\Range"}, "replacedCalls": {"Acme\\Legacy\\Range::__construct(exact: $value)": "new \\Acme\\Legacy\\Range(exactly: $value)", "Acme\\Legacy\\Mapper::__construct($iterator, $callback, bool $lazy)": "new \\Acme\\Legacy\\Mapper($iterator, $callback)", "Acme\\Layout::__construct($shape, $strict)": "new \\Acme\\Layout($shape)", "Acme\\Legacy\\Mapper::flush(...$args)": "drain(...$args)"}}}
+
+namespace App;
+
+use Acme\Mapper;
+use Acme\Range;
+
+class Post
+{
+	// a key of a class the library moved is of the class it moved to
+	#[Range(exact: 3)]
+	public string $code = '';
+
+	// but not of a class the code still has, though written instead of another one
+	#[Range([1], true)]
+	public array $shape = [];
+}
+
+class LazyMapper extends Mapper
+{
+	public function __construct(iterable $items)
+	{
+		parent::__construct($items, fn($item) => $item, true);
+	}
+
+
+	public function flush(): void
+	{
+	}
+}
+
+$mapper = new Mapper([], fn($item) => $item, true);
