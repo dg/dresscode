@@ -77,6 +77,59 @@ final readonly class FileFinder
 
 
 	/**
+	 * The paths that hold the files under the paths and nothing the excluded ones leave out: a directory with nothing
+	 * left out under it stands for itself, any other for what it holds, so that whoever reads the paths whole never
+	 * walks into an excluded one. Sorted, absolute; a path that does not exist is left out.
+	 * @param  list<string>  $paths
+	 * @return list<string>
+	 */
+	public function findIncludedPaths(array $paths): array
+	{
+		$included = [];
+		foreach ($paths as $path) {
+			$absolute = $this->toAbsolute($this->relativize($path));
+			if (is_dir($absolute)) {
+				array_push($included, ...$this->splitDirectory($absolute) ?? [$absolute]);
+			} elseif (is_file($absolute)) {
+				$included[] = $absolute;
+			}
+		}
+
+		$included = array_unique($included);
+		sort($included, SORT_STRING);
+		return $included;
+	}
+
+
+	/**
+	 * The files and directories that stand for the directory without what is left out under it; null where nothing is.
+	 * @return ?list<string>
+	 */
+	private function splitDirectory(string $dir): ?array
+	{
+		$parts = [];
+		$whole = true;
+		foreach (array_diff(scandir($dir) ?: [], ['.', '..']) as $name) {
+			$path = "$dir/$name";
+			$isDir = is_dir($path);
+			if (!$isDir && !in_array(pathinfo($name, PATHINFO_EXTENSION), $this->fileExtensions, true)) {
+				continue;
+			} elseif (Helpers::matchesAny($this->excludePaths, $this->relativize($path))) {
+				$whole = false;
+			} elseif ($isDir) {
+				$inner = $this->splitDirectory($path);
+				$whole = $whole && $inner === null;
+				array_push($parts, ...$inner ?? [$path]);
+			} else {
+				$parts[] = $path;
+			}
+		}
+
+		return $whole ? null : $parts;
+	}
+
+
+	/**
 	 * Whether the excluded paths leave out a file named by its path, or the configured paths do not hold it; a file
 	 * outside the root has no path the patterns could match, so only configured paths leave it out.
 	 * @param  list<string>  $configured

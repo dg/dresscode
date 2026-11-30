@@ -258,6 +258,23 @@ test('files are found under the paths, sorted, relative, with slashes, without t
 });
 
 
+test('the included paths split only a directory with something excluded under it', function () use ($root) {
+	$runner = engine($root);
+	$base = $runner->files->root;
+	Assert::same(
+		["$base/src/a.php", "$base/src/b.php", "$base/src/broken.php", "$base/src/skipped.php", "$base/src/sub"],
+		$runner->files->findIncludedPaths(['.']),
+	);
+	Assert::same(["$base/src/sub", "$base/vendor/f.php"], $runner->files->findIncludedPaths(['src/sub', 'vendor/f.php', 'missing']));
+	Assert::same([$base], engine($root, excludePaths: [])->files->findIncludedPaths([$root]));
+	Assert::same(["$base/src"], engine($root, excludePaths: ['*.phtml'])->files->findIncludedPaths(['src']));
+	Assert::contains(
+		"$base/src/a.php",
+		engine($root, excludePaths: ['*.phtml'], fileExtensions: ['php', 'phtml'])->files->findIncludedPaths(['src']),
+	);
+});
+
+
 test('a directory named that holds configured paths is narrowed to them, anything else is taken as named', function () use ($root) {
 	$runner = engine($root);
 	$configured = ['src/sub', 'vendor/f.php'];

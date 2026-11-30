@@ -15,7 +15,7 @@ use DressCode\Engine\{
 use Nette\Utils\Finder;
 use PhpSyntax\Node;
 use PhpSyntax\Nodes\FileNode;
-use function count, is_string, strlen;
+use function count, is_string;
 
 
 /**
@@ -124,6 +124,9 @@ final readonly class RunnerFactory
 		$resolved = $resolution->resolvedConfig;
 		$layers = [...$resolution->pluginManifests, $config];
 		$analyses = array_merge(...array_map(fn(Config|PluginManifest $layer) => $layer->analyses, $layers));
+		$analysedPaths = $resolved->typeAnalysis === null
+			? []
+			: self::resolveAnalysedPaths($config, $root, $this->createFileFinder($resolution));
 		if ($resolved->typeAnalysis === 'phpstan') {
 			// one PHPStan reads every file, so it parses the newest syntax an override may target
 			$phpVersion = $resolved->phpVersion;
@@ -133,7 +136,7 @@ final readonly class RunnerFactory
 
 			$phpstan = new Analyses\PhpStan(
 				$root,
-				self::resolveAnalysedPaths($config, $root),
+				$analysedPaths,
 				self::resolveCacheDir($config, $root) . '/phpstan',
 				$phpVersion,
 				$resolution->projectPackages->findPathsAheadOfSupport(),
@@ -196,7 +199,7 @@ final readonly class RunnerFactory
 					// with the types a result depends on what the rest of the project declares
 					$resolved->typeAnalysis === null ? null : [
 						$resolution->projectPackages->findPathsAheadOfSupport(),
-						self::fingerprintProject($config, $root, $now),
+						self::fingerprintProject($analysedPaths, $config->fileExtensions, $root, $now),
 					],
 				], $resolution->projectPackages),
 				serves: !$refreshCache,
@@ -388,16 +391,16 @@ final readonly class RunnerFactory
 
 	/**
 	 * Where PHPStan looks for the declarations of the project besides its Composer autoload: the configured paths
-	 * that exist, else the root.
+	 * that exist, else the root, without what the run leaves out, `vendor` above all, which PHPStan would read whole.
 	 * @return list<string>
 	 */
-	private static function resolveAnalysedPaths(Config $config, string $root): array
+	private static function resolveAnalysedPaths(Config $config, string $root, FileFinder $finder): array
 	{
-		$paths = array_values(array_filter(
+		$paths = array_filter(
 			array_map(fn(string $path) => Helpers::toAbsolutePath($path, $root), $config->paths),
 			fn(string $path) => is_dir($path) || is_file($path),
-		));
-		return $paths === [] ? [$root] : $paths;
+		);
+		return $finder->findIncludedPaths(array_values($paths) ?: [$root]);
 	}
 
 
@@ -491,13 +494,14 @@ final readonly class RunnerFactory
 
 	/**
 	 * What the types of a file depend on besides the file itself: the stamp of every file under the analysed paths,
-	 * outside the excluded ones, of the configuration of PHPStan and of the packages installed. A declaration changed
-	 * anywhere then invalidates every result, which costs the cache of a run with the types its use after an edit and
-	 * keeps a clean verdict true. What that configuration includes, its stubs and bootstrap files outside those paths,
-	 * only the container of PHPStan knows, so the run that builds one records them in the cache, which the next run
-	 * drops where any of them changed.
+	 * of the configuration of PHPStan and of the packages installed. A declaration changed anywhere then invalidates
+	 * every result, which costs the cache of a run with the types its use after an edit and keeps a clean verdict true.
+	 * What that configuration includes, its stubs and bootstrap files outside those paths, only the container of PHPStan
+	 * knows, so the run that builds one records them in the cache, which the next run drops where any of them changed.
+	 * @param  list<string>  $analysedPaths
+	 * @param  list<string>  $fileExtensions
 	 */
-	private static function fingerprintProject(Config $config, string $root, int $now): string
+	private static function fingerprintProject(array $analysedPaths, array $fileExtensions, string $root, int $now): string
 	{
 		$hash = hash_init('xxh128');
 		foreach (['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon', 'vendor/composer/installed.json'] as $name) {
@@ -507,14 +511,11 @@ final readonly class RunnerFactory
 
 		// the iterators of SPL rather than Finder: the walk runs at the start of every such run, and the listing of
 		// a directory gives the time and size of its files at once
-		$prefix = strlen(Helpers::canonicalizePath($root)) + 1;
-		$extensions = array_flip($config->fileExtensions);
-		foreach (self::resolveAnalysedPaths($config, $root) as $path) {
-			$files = is_file($path) ? [new \SplFileInfo($path)] : new \RecursiveIteratorIterator(new \RecursiveCallbackFilterIterator(
-				new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
-				fn(\SplFileInfo $file) => !$file->isDir()
-					|| !Helpers::matchesAny($config->excludePaths, substr(Helpers::canonicalizePath($file->getPathname()), $prefix)),
-			));
+		$extensions = array_flip($fileExtensions);
+		foreach ($analysedPaths as $path) {
+			$files = is_file($path)
+				? [new \SplFileInfo($path)]
+				: new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS));
 			foreach ($files as $file) {
 				if (isset($extensions[$file->getExtension()])) {
 					$stamp = self::stampFile($file->getPathname(), (int) $file->getMTime(), (int) $file->getSize(), $now);
