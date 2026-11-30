@@ -56,40 +56,9 @@ final class ReplacedClassesRule extends NodeRule
 
 	public function configure(Values $values): void
 	{
-		$steps = [];
-		foreach ($values->readMap(self::Map) as $old => $new) {
-			$steps[strtolower(ltrim((string) $old, '\\'))] = [ltrim($new, '\\'), $values->getEntryOrigin(self::Map, (string) $old)];
-		}
-
-		$this->classes = [];
-		foreach (array_keys($steps) as $old) {
-			$this->classes[$old] = self::findEnd($steps, $old);
-		}
-
+		$this->classes = MemberMapGrammar::readReplacedClasses($values);
 		$this->forbiddenMembers = MemberMap::fromValues($values, MemberMapGrammar::ForbiddenMembers);
 		$this->annotations = AnnotationMap::fromValues($values);
-	}
-
-
-	/**
-	 * The last step of the chain of replacements the class starts, or its first step where the chain goes round in a circle.
-	 * @param  array<string, array{string, ?Layer}>  $steps
-	 * @return array{string, ?Layer}
-	 */
-	private static function findEnd(array $steps, string $old): array
-	{
-		$seen = [$old => true];
-		$end = $steps[$old];
-		while (isset($steps[$next = strtolower($end[0])])) {
-			if (isset($seen[$next])) {
-				return $steps[$old]; // a circle, which the lint of the data reports
-			}
-
-			$seen[$next] = true;
-			$end = $steps[$next];
-		}
-
-		return $end;
 	}
 
 

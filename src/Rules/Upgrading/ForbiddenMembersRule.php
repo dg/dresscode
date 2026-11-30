@@ -44,6 +44,7 @@ use PhpSyntax\Nodes\Scalar\StringNode;
 	typesRequired: true,
 	analyses: [Types::class, NameResolver::class],
 	decisions: ['upgrading.packages', 'upgrading.php.deprecatedApi', 'upgrading.api.forbiddenMembers'],
+	reads: [MemberMapGrammar::ReplacedClasses],
 )]
 final class ForbiddenMembersRule extends NodeRule
 {

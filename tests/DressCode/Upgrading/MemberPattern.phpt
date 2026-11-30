@@ -31,7 +31,7 @@ test('a key is read the way an upgrading guide writes a member', function () {
 			get_object_vars($pattern),
 			['arguments' => $pattern->arguments === null ? null : count($pattern->arguments->items)],
 		);
-		unset($vars['nonStatic'], $vars['hook']);
+		unset($vars['nonStatic'], $vars['hook'], $vars['successor']);
 		return $vars;
 	};
 

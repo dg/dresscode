@@ -902,6 +902,7 @@ final class MemberMapGrammar
 	public static function createMapSchema(Nette\Schema\Schema $value, string $description, ?Closure(mixed, DressCode\Upgrading\MemberPattern): mixed $convert = null, ?Closure(mixed, DressCode\Upgrading\FunctionPattern): mixed $convertFunction = null): Nette\Schema\Elements\Type
 	public static function isFunctionKey(string $key): bool
 	public static function createCodeSchema(): Nette\Schema\Elements\AnyOf
+	public static function readReplacedClasses(DressCode\Values $values): array<string, array{string, ?DressCode\Config\Layer}>
 ```
 
 ## `DressCode\Upgrading\MemberMapMatch`
@@ -924,9 +925,11 @@ final readonly class MemberPattern
 	public readonly ?DressCode\Upgrading\ArgumentPattern $arguments
 	public readonly bool $nonStatic
 	public readonly ?string $hook
+	public readonly ?string $successor
 	public static function fromKey(string $key): DressCode\Upgrading\MemberPattern
 	public static function canonicalizeKey(string $key): string
 	public static function forMethod(string $class, string $name, ?DressCode\Upgrading\ArgumentPattern $arguments = null): DressCode\Upgrading\MemberPattern
+	public function withSuccessor(?string $class): DressCode\Upgrading\MemberPattern
 	public function matches(DressCode\Analyses\MemberAccess $access, DressCode\Analyses\Types $types): bool
 	public function bind(DressCode\Analyses\MemberAccess $access, PhpSyntax\Nodes\ArgumentListNode $arguments, ?list<DressCode\Analyses\Parameter> $parameters, DressCode\Analyses\Types $types): ?DressCode\Upgrading\ArgumentBindings
 	public function matchesHook('get'|'set'|'isset'|'unset' $use): bool
