@@ -44,7 +44,7 @@ $rules = RuleBuilder::buildRules($resolved);
 $style = $resolved->createStyle();
 $processor = new PhpFileProcessor(
 	$rules,
-	$resolved->createAnalyses($style),
+	$resolved->createAnalyses(),
 	Config::DefaultPhpVersion,
 	$style,
 	policy: new ReportPolicy($registry->expandSuppressedName(...)),

@@ -330,7 +330,7 @@ final class PassLoop
 		$gaps?->beginPass(
 			$style,
 			new Fixer($this->contexts, stripos($this->code, '__LINE__') !== false),
-			static function (string $class, Rule $rule) use ($analyses, $file, $path, $strict): ?object {
+			static function (string $class, Rule $rule) use ($analyses, $file, $path, $style, $strict): ?object {
 				if ($strict) {
 					try {
 						RuleInfo::fromRule($rule)->checkAnalysis($class);
@@ -339,7 +339,7 @@ final class PassLoop
 					}
 				}
 
-				return $analyses->find($file, $class, $path);
+				return $analyses->find($file, $class, $path, $style);
 			},
 		);
 		$before = $this->file->revision;

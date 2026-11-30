@@ -21,7 +21,7 @@ function longLinesProcessor(array $decisions = []): PhpFileProcessor
 	$style = $resolved->createStyle();
 	return new PhpFileProcessor(
 		RuleBuilder::buildRules($resolved),
-		$resolved->createAnalyses($style),
+		$resolved->createAnalyses(),
 		$resolved->phpVersion,
 		$style,
 		policy: new ReportPolicy($factory->registry->expandSuppressedName(...), strict: true),

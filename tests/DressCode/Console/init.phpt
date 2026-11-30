@@ -215,7 +215,7 @@ test('a decision the code does not make clearly is not written as a value', func
 	$factory = new RunnerFactory;
 	$resolved = $factory->resolve(Loader::loadFile("$root/dresscode.neon"), $root)->resolvedConfig;
 	Assert::false($resolved->findRule(DressCode\Rules\Literals\StringQuotesRule::class)?->isActive());
-	Assert::same("\t", $resolved->indent); // new code is indented by a tab where nothing decides it
+	Assert::null($resolved->indent); // new code is indented by the unit each file mostly has
 });
 
 

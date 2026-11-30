@@ -35,7 +35,11 @@ final readonly class ExplainPrinter
 		$out = "# Decisions of this project\n\n";
 		$out .= "Written by `dresscode explain`. What no layer decides is not here.\n\n";
 		$out .= '- Composed of: ' . (implode(', ', array_map(fn(string $p) => "`$p`", $config->use)) ?: 'no preset') . "\n";
-		$out .= '- Indentation: ' . ($config->indent === "\t" ? 'a tab' : strlen($config->indent) . ' spaces') . "\n";
+		$out .= '- Indentation: ' . match ($config->indent) {
+			"\t" => 'a tab',
+			null => 'the one each file mostly has',
+			default => strlen($config->indent) . ' spaces',
+		} . "\n";
 		$out .= '- Line ending: ' . match ($config->lineEnding) {
 			"\n" => 'LF',
 			"\r\n" => 'CRLF',

@@ -173,7 +173,7 @@ test('an array a set writes takes the layout of the standard', function () {
 		$style = $resolved->createStyle();
 		$processor = new PhpFileProcessor(
 			RuleBuilder::buildRules($resolved),
-			$resolved->createAnalyses($style),
+			$resolved->createAnalyses(),
 			$resolved->phpVersion,
 			$style,
 			// without the types a variable may be an object, which the spread takes and `array_merge()` refuses

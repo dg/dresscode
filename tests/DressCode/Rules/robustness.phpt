@@ -19,7 +19,7 @@ $resolved = new ConfigResolver($registry)->resolve(new Config(use: $presets), Co
 $style = $resolved->createStyle();
 $processor = new PhpFileProcessor(
 	RuleBuilder::buildRules($resolved),
-	$resolved->createAnalyses($style),
+	$resolved->createAnalyses(),
 	Config::DefaultPhpVersion,
 	$style,
 	policy: new ReportPolicy($registry->expandSuppressedName(...), $resolved->suppressionComments, strict: true),

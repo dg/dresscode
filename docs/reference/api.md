@@ -748,6 +748,8 @@ final readonly class Style
 	public readonly DressCode\LineSplits $lineSplits
 	public function __construct(string $indent = "\t", string $lineEnding = "\n", int $tabWidth = 4, ?int $maxLineLength = null, DressCode\ImportStyle $imports = new DressCode\ImportStyle, DressCode\LineSplits $lineSplits = new DressCode\LineSplits)
 	public static function detectLineEnding(string $code): string
+	public static function detectIndent(string $code): string
+	public function withIndent(string $indent): DressCode\Style
 	public function withLineEnding(string $lineEnding): DressCode\Style
 	public function withImports(DressCode\ImportStyle $imports): DressCode\Style
 	public function withLineSplits(DressCode\LineSplits $lineSplits): DressCode\Style

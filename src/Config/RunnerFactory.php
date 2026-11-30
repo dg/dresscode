@@ -155,8 +155,7 @@ final readonly class RunnerFactory
 				$resolution, $registry, $analyses, $strict, $baselineFile, $fixRisky, $leftAsWritten,
 			): FileProcessor {
 				$variant = $resolution->resolveFor($overrides);
-				$style = $variant->createStyle();
-				$analysisRegistry = $variant->createAnalyses($style);
+				$analysisRegistry = $variant->createAnalyses();
 				foreach ($analyses as $class => $factory) {
 					$analysisRegistry->register($class, $factory);
 				}
@@ -165,8 +164,9 @@ final readonly class RunnerFactory
 					RuleBuilder::buildRules($variant),
 					$analysisRegistry,
 					$variant->phpVersion,
-					$style,
+					$variant->createStyle(),
 					detectLineEnding: $variant->lineEnding === null,
+					detectIndent: $variant->indent === null,
 					policy: new ReportPolicy(
 						expandName: $registry->expandSuppressedName(...),
 						suppressionComments: $variant->suppressionComments,

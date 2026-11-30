@@ -133,7 +133,7 @@ function processor(array $rules, bool $detectLineEnding = true, bool $strict = f
 		Config::DefaultPhpVersion,
 		new Style,
 		$detectLineEnding,
-		new ReportPolicy(strict: $strict),
+		policy: new ReportPolicy(strict: $strict),
 	);
 }
 
@@ -229,7 +229,7 @@ test('a decision by the width of a line waits a round for the line to be indente
 	]);
 	$style = new Style(maxLineLength: 50);
 	$registry = new Analyses\Registry;
-	Analyses\IndentationPlan::register($registry, $values, $style);
+	Analyses\IndentationPlan::register($registry, $values);
 	$processor = new PhpFileProcessor(
 		RuleBuilder::createRules($classes, $values),
 		$registry,
@@ -239,6 +239,30 @@ test('a decision by the width of a line waits a round for the line to be indente
 	);
 	$code = "<?php\nclass A\n{\n\t\t\t\tpublic function f(int \$a, int \$b): void {}\n}\n";
 	Assert::same("<?php\nclass A\n{\n\tpublic function f(int \$a, int \$b): void {}\n}\n", $processor->process('a.php', $code)->output);
+});
+
+
+test('the indentation a rule writes follows the unit of the file where the unit is kept', function () {
+	$classes = [DressCode\Rules\Whitespace\IndentationRule::class];
+	$values = RuleBuilder::resolveValues($classes, [
+		'indentation.unit' => 'keep', 'indentation.binaryOperator' => 1, 'indentation.ternary' => 1,
+		'indentation.switchCase' => 1, 'indentation.chain' => 'flat',
+	]);
+	$registry = new Analyses\Registry;
+	Analyses\IndentationPlan::register($registry, $values);
+	$processor = fn(bool $detectIndent) => new PhpFileProcessor(
+		RuleBuilder::createRules($classes, $values),
+		$registry,
+		Config::DefaultPhpVersion,
+		detectIndent: $detectIndent,
+	);
+	$code = "<?php\nif (\$a\n    || \$b\n) {\n    if (\$c\n          && \$d\n    ) {}\n}\n";
+	$fixed = "<?php\nif (\$a\n    || \$b\n) {\n    if (\$c\n        && \$d\n    ) {}\n}\n";
+	Assert::same($fixed, $processor(true)->process('a.php', $code)->output);
+	Assert::same(
+		"<?php\nif (\$a\n\t|| \$b\n) {\n    if (\$c\n\t\t&& \$d\n    ) {}\n}\n",
+		$processor(false)->process('a.php', $code)->output,
+	);
 });
 
 

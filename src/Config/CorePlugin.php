@@ -320,7 +320,7 @@ final class CorePlugin implements Plugin
 					'tab' => 'one tab per level',
 					'4 spaces' => 'four spaces per level',
 					'2 spaces' => 'two spaces per level',
-				]), 'Every line indented by the construct it continues, one level per nesting, the level being this unit; under `keep` a line stays where it is'),
+				]), 'Every line indented by the construct it continues, one level per nesting, the level being this unit; under `keep` a line stays where it is and what a rule indents takes the unit the file mostly has'),
 				new Decision(
 					'indentation.tabWidth',
 					new Count(1, 8, range: false),

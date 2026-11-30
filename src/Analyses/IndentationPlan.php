@@ -90,7 +90,7 @@ final class IndentationPlan
 	 * lines as they are.
 	 * @internal
 	 */
-	public static function register(Registry $registry, Values $values, Style $style): void
+	public static function register(Registry $registry, Values $values): void
 	{
 		$count = fn(string $path) => $values->isSelected($path) ? $values->get($path)->getCountRange()[0] : null;
 		$unit = $values->isSelected(self::Unit);
@@ -98,9 +98,14 @@ final class IndentationPlan
 		$ternary = $count(self::Ternary);
 		$switchCase = $count(self::SwitchCase);
 		$chain = $values->isSelected(self::Chain) ? $values->get(self::Chain)->getWord() : null;
-		$factory = fn(Nodes\FileNode $file) => new self($file, $style, $unit, $binary, $ternary, $switchCase, $chain);
+		$factory = fn(Nodes\FileNode $file, string $path, Style $style) => new self(
+			$file, $style, $unit, $binary, $ternary, $switchCase, $chain,
+		);
 		$registry->register(self::class, $factory);
-		$registry->register(IndentationSnapshot::class, fn(Nodes\FileNode $file) => new IndentationSnapshot($factory($file)));
+		$registry->register(
+			IndentationSnapshot::class,
+			fn(Nodes\FileNode $file, string $path, Style $style) => new IndentationSnapshot($factory($file, $path, $style)),
+		);
 	}
 
 

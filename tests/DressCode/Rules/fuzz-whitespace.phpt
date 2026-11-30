@@ -470,7 +470,7 @@ $gaps = new Resolver(new Claims($rules));
 $style = new Style('    ', maxLineLength: 120);
 $processor = new PhpFileProcessor(
 	$rules,
-	$resolved->createAnalyses($style),
+	$resolved->createAnalyses(),
 	Config::DefaultPhpVersion,
 	$style,
 	detectLineEnding: false, // one line ending for the whole corpus, so that the damage is written the same way everywhere

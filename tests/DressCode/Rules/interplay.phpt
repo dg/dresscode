@@ -37,7 +37,7 @@ function interplay(
 	$resolved = RuleBuilder::resolveValues(array_keys($rules), $values);
 	$instances = RuleBuilder::createRules(array_keys($rules), $resolved);
 	$style = new Style("\t", "\n", imports: ImportStyle::fromValues($resolved));
-	Analyses\IndentationPlan::register($analyses, $resolved, $style);
+	Analyses\IndentationPlan::register($analyses, $resolved);
 
 	$processor = new PhpFileProcessor(
 		$instances,

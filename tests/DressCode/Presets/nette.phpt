@@ -31,7 +31,7 @@ $symbols = new NamespacedSymbols(complete: true);
 $style = $resolved->createStyle();
 $processor = new PhpFileProcessor(
 	$rules,
-	$resolved->createAnalyses($style, $symbols),
+	$resolved->createAnalyses($symbols),
 	Config::DefaultPhpVersion,
 	$style,
 	policy: new ReportPolicy($registry->expandSuppressedName(...), $resolved->suppressionComments),

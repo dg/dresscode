@@ -7,20 +7,21 @@
 
 namespace DressCode\Analyses;
 
+use DressCode\Style;
 use PhpSyntax\Analyses\{NameResolver, NamespacedSymbols};
 use PhpSyntax\Nodes\FileNode;
 
 
 /**
  * Creates analyses on demand and keeps them per file until the file mutates, or until the pass ends for
- * a PassAnalysis. An analysis is any class that can be built from the file (and its path), or from nothing;
+ * a PassAnalysis. An analysis is any class that can be built from the file (and its path and style), or from nothing;
  * a rule asks for one through `RuleContext::getAnalysis()`. What the namespaces of the project declare outside
  * the file is one of them, and the resolver of names is built with it.
  * @internal
  */
 final class Registry
 {
-	/** @var array<class-string, \Closure(FileNode, string): object> */
+	/** @var array<class-string, \Closure(FileNode, string, Style): object> */
 	private array $factories = [];
 
 	/** @var \WeakMap<FileNode, array{int, array<class-string, object>}>  revision and analyses of the file */
@@ -43,7 +44,7 @@ final class Registry
 	 * Registers an analysis; without a factory it is created as `new $class($file)`, or `new $class` when
 	 * its constructor takes no parameter.
 	 * @param  class-string  $class
-	 * @param  ?\Closure(FileNode, string): object  $factory  given the file and its path
+	 * @param  ?\Closure(FileNode, string, Style): object  $factory  given the file, its path and the style it is written in
 	 */
 	public function register(string $class, ?\Closure $factory = null): void
 	{
@@ -57,7 +58,7 @@ final class Registry
 	 * @param  class-string<T>  $class
 	 * @return T
 	 */
-	public function get(FileNode $file, string $class, string $path = ''): object
+	public function get(FileNode $file, string $class, string $path, Style $style): object
 	{
 		if (!isset($this->factories[$class])) {
 			self::isConstructible($class)
@@ -67,7 +68,7 @@ final class Registry
 
 		if (is_subclass_of($class, PassAnalysis::class)) {
 			$analyses = $this->passCache[$file] ?? [];
-			$analysis = $analyses[$class] ??= $this->factories[$class]($file, $path);
+			$analysis = $analyses[$class] ??= $this->factories[$class]($file, $path, $style);
 			$this->passCache[$file] = $analyses;
 
 		} else {
@@ -76,7 +77,7 @@ final class Registry
 				$analyses = [];
 			}
 
-			$analysis = $analyses[$class] ??= $this->factories[$class]($file, $path);
+			$analysis = $analyses[$class] ??= $this->factories[$class]($file, $path, $style);
 			$this->cache[$file] = [$file->revision, $analyses];
 		}
 
@@ -94,10 +95,10 @@ final class Registry
 	 * @param  class-string<T>  $class
 	 * @return ?T
 	 */
-	public function find(FileNode $file, string $class, string $path = ''): ?object
+	public function find(FileNode $file, string $class, string $path, Style $style): ?object
 	{
 		return isset($this->factories[$class]) || self::isConstructible($class)
-			? $this->get($file, $class, $path)
+			? $this->get($file, $class, $path, $style)
 			: null;
 	}
 

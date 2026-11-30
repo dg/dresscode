@@ -24,8 +24,8 @@ final readonly class ResolvedConfig
 	public function __construct(
 		/** @var list<ResolvedRule>  the active ones in the order they run, the rest behind them */
 		public array $rules,
-		/** the characters of one level of indentation */
-		public string $indent,
+		/** the characters of one level of indentation; null for the unit each file uses most */
+		public ?string $indent,
 		/** `"\n"` or `"\r\n"`; null for the one each file uses most */
 		public ?string $lineEnding,
 		public string $phpVersion,
@@ -114,11 +114,11 @@ final readonly class ResolvedConfig
 	}
 
 
-	/** The style the rules write the code in, the line ending of `majority` being LF until a file says otherwise. */
+	/** The style the rules write the code in; where each file decides the unit or the line ending, a tab and LF until it does. */
 	public function createStyle(): Style
 	{
 		return new Style(
-			$this->indent,
+			$this->indent ?? "\t",
 			$this->lineEnding ?? "\n",
 			$this->tabWidth,
 			$this->lineLength,
@@ -128,11 +128,11 @@ final readonly class ResolvedConfig
 	}
 
 
-	/** The analyses of the run, with the plan of the indentation the decisions give in the style. */
-	public function createAnalyses(Style $style, ?NamespacedSymbols $symbols = null): Analyses\Registry
+	/** The analyses of the run, with the plan of the indentation the decisions give. */
+	public function createAnalyses(?NamespacedSymbols $symbols = null): Analyses\Registry
 	{
 		$registry = new Analyses\Registry($symbols ?? $this->toNamespacedSymbols());
-		Analyses\IndentationPlan::register($registry, $this->values, $style);
+		Analyses\IndentationPlan::register($registry, $this->values);
 		return $registry;
 	}
 

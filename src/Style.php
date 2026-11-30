@@ -41,6 +41,33 @@ final readonly class Style
 	}
 
 
+	/** Returns the prevailing unit of indentation of the code, a tab or two or four spaces; a tab when the counts are equal. */
+	public static function detectIndent(string $code): string
+	{
+		$tabs = $twos = $fours = 0;
+		foreach (explode("\n", $code) as $line) {
+			$width = strspn($line, ' ');
+			if (($line[0] ?? '') === "\t") {
+				$tabs++;
+			} elseif ($width > 0 && $width % 2 === 0 && !ctype_space($line[$width] ?? ' ')) {
+				$width % 4 === 0 ? $fours++ : $twos++;
+			}
+		}
+
+		return match (true) {
+			$tabs >= $twos + $fours => "\t",
+			$twos * 2 > $fours => '  ',
+			default => '    ',
+		};
+	}
+
+
+	public function withIndent(string $indent): self
+	{
+		return new self($indent, $this->lineEnding, $this->tabWidth, $this->maxLineLength, $this->imports, $this->lineSplits);
+	}
+
+
 	public function withLineEnding(string $lineEnding): self
 	{
 		return new self($this->indent, $lineEnding, $this->tabWidth, $this->maxLineLength, $this->imports, $this->lineSplits);

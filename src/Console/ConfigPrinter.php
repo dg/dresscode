@@ -172,7 +172,11 @@ final readonly class ConfigPrinter
 			'use' => [...$this->config->plugins, ...array_map(PluginRegistry::abbreviate(...), $this->config->use)],
 			'targets' => ['php' => $this->config->phpVersion, ...$this->config->packageTargets],
 			'typeAnalysis' => $this->config->typeAnalysis,
-			'indent' => $this->config->indent === "\t" ? 'tab' : strlen($this->config->indent),
+			'indent' => match ($this->config->indent) {
+				"\t" => 'tab',
+				null => 'majority',
+				default => strlen($this->config->indent),
+			},
 			'lineEnding' => match ($this->config->lineEnding) {
 				"\n" => 'LF',
 				"\r\n" => 'CRLF',
@@ -221,7 +225,11 @@ final readonly class ConfigPrinter
 
 	private static function describeStyle(ResolvedConfig $config): string
 	{
-		$indent = $config->indent === "\t" ? 'a tab' : strlen($config->indent) . ' spaces';
+		$indent = match ($config->indent) {
+			"\t" => 'a tab',
+			null => 'the indentation each file mostly has',
+			default => strlen($config->indent) . ' spaces',
+		};
 		return $indent . ', ' . match ($config->lineEnding) {
 			"\n" => 'LF',
 			"\r\n" => 'CRLF',

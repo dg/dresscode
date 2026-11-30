@@ -35,6 +35,8 @@ final readonly class PhpFileProcessor implements FileProcessor
 		private Style $style = new Style,
 		/** the line ending of the style follows the prevailing one of each file */
 		private bool $detectLineEnding = true,
+		/** the unit of indentation of the style follows the prevailing one of each file */
+		private bool $detectIndent = false,
 		private ReportPolicy $policy = new ReportPolicy,
 		/** @var array<class-string, Gate>  the class of a rule => the gate of its reports */
 		private array $gates = [],
@@ -67,6 +69,7 @@ final readonly class PhpFileProcessor implements FileProcessor
 	public function process(string $path, string $code, array $acceptedRisks = []): FileResult
 	{
 		$style = $this->detectLineEnding ? $this->style->withLineEnding(Style::detectLineEnding($code)) : $this->style;
+		$style = $this->detectIndent ? $style->withIndent(Style::detectIndent($code)) : $style;
 		$text = $code;
 		$first = null;
 		$passes = 0;

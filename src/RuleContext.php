@@ -283,7 +283,7 @@ final class RuleContext
 	public function getAnalysis(string $class): object
 	{
 		$this->checkDeclared($class);
-		return $this->analyses->get($this->file, $class, $this->path);
+		return $this->analyses->get($this->file, $class, $this->path, $this->style);
 	}
 
 
@@ -299,7 +299,7 @@ final class RuleContext
 	public function findAnalysis(string $class): ?object
 	{
 		$this->checkDeclared($class);
-		return $this->analyses->find($this->file, $class, $this->path);
+		return $this->analyses->find($this->file, $class, $this->path, $this->style);
 	}
 
 

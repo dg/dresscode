@@ -499,7 +499,7 @@ final class RuleTester
 		$registry = new Analyses\Registry($namespacedSymbols);
 		if ($values !== null) {
 			$style = $style->withImports(ImportStyle::fromValues($values))->withLineSplits(LineSplits::fromValues($values));
-			Analyses\IndentationPlan::register($registry, $values, $style);
+			Analyses\IndentationPlan::register($registry, $values);
 		}
 
 		if (RuleInfo::fromRule($rule)->typesRequired || $stubs !== null) {

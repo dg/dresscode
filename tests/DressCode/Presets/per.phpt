@@ -91,7 +91,7 @@ Assert::same(['    ', null], [$resolved->indent, $resolved->lineEnding]);
 $style = $resolved->createStyle();
 $processor = new PhpFileProcessor(
 	$rules,
-	$resolved->createAnalyses($style),
+	$resolved->createAnalyses(),
 	Config::DefaultPhpVersion,
 	$style,
 	policy: new ReportPolicy($registry->expandSuppressedName(...)),

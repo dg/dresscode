@@ -579,10 +579,14 @@ final class ConfigResolver
 	}
 
 
-	/** The characters of a level of indentation the unit names, a tab where it is `keep`. */
-	private static function resolveIndent(Value $unit): string
+	/** The characters of a level of indentation the unit names; null for the one each file uses most. */
+	private static function resolveIndent(Value $unit): ?string
 	{
-		return $unit->isKept() || $unit->getWord() === 'tab' ? "\t" : str_repeat(' ', (int) $unit->getWord());
+		return match (true) {
+			$unit->isKept() => null,
+			$unit->getWord() === 'tab' => "\t",
+			default => str_repeat(' ', (int) $unit->getWord()),
+		};
 	}
 
 
