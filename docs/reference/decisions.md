@@ -4208,7 +4208,11 @@ A class written instead of another one, both fully qualified (`Acme\Old\Mailer: 
 - Takes: a map of names to an entry of the grammar of the map, an entry withdrawn with `keep`; `keep`
 - The standards: perCs `keep`, psr12 `keep`, nette `keep`, symfony `keep`, laravel `keep`
 - Rule `DressCode\Rules\Upgrading\ReplacedClassesRule`, stage Structure
+- Read by rule `DressCode\Rules\Upgrading\ReplacedMembersRule`, which this decision does not turn on
+- Read by rule `DressCode\Rules\Upgrading\ReplacedCallsRule`, which this decision does not turn on
+- Read by rule `DressCode\Rules\Upgrading\ForbiddenMembersRule`, which this decision does not turn on
 - Read by rule `DressCode\Rules\Upgrading\NoDeprecatedClassesRule`, which this decision does not turn on
+- Read by rule `DressCode\Rules\Upgrading\NoDeprecatedMembersRule`, which this decision does not turn on
 - Modifies comments
 - May have risky fixes, made once the decision is named in `fixRisky` or with `--fix-risky`
 

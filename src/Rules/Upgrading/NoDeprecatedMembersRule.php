@@ -28,7 +28,12 @@ use PhpSyntax\Nodes\Expression\{ClassConstantFetchNode, MethodCallNode, Property
  * A member the maps of replacedMembers, replacedCalls or forbiddenMembers have is not reported, nor a use inside
  * the class declaring it, which keeps it working, nor one inside a declaration deprecated itself, which goes together with it.
  */
-#[RuleInfo(Stage::Structure, typesRequired: true, analyses: [Types::class, PhpDoc::class, NameResolver::class], reads: self::Maps)]
+#[RuleInfo(
+	Stage::Structure,
+	typesRequired: true,
+	analyses: [Types::class, PhpDoc::class, NameResolver::class],
+	reads: [...self::Maps, MemberMapGrammar::ReplacedClasses],
+)]
 final class NoDeprecatedMembersRule extends NodeRule
 {
 	private const Maps = [MemberMapGrammar::ReplacedMembers, MemberMapGrammar::ReplacedCalls, MemberMapGrammar::ForbiddenMembers];

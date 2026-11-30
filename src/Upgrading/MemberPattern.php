@@ -39,6 +39,8 @@ final readonly class MemberPattern
 		public bool $nonStatic = false,
 		/** the hook of a property the key is of, `'get'` or `'set'`; null for both */
 		public ?string $hook = null,
+		/** the class replacedClasses writes instead of the class of the key, fully qualified, without a leading backslash */
+		public ?string $successor = null,
 	) {
 	}
 
@@ -146,10 +148,17 @@ final readonly class MemberPattern
 	}
 
 
+	/** The same key, whose class replacedClasses replaces by the one given. */
+	public function withSuccessor(?string $class): self
+	{
+		return new self($this->class, $this->kind, $this->name, $this->arguments, $this->nonStatic, $this->hook, $class);
+	}
+
+
 	/**
 	 * Whether the access is one of this member: the kind fits, the name agrees, a method whatever its letter case,
-	 * and every class of the receiver is the class or its subtype; a constructor only where the class itself declares
-	 * the one that runs, which it does for a child declaring none and for `parent::__construct()`, a child with
+	 * and every class of the receiver is a class of the key or its subtype; a constructor only where the class itself
+	 * declares the one that runs, which it does for a child declaring none and for `parent::__construct()`, a child with
 	 * a constructor of its own being another class. A key written `Class->name()` is not of a call with `::`, unless
 	 * every class has the method and not static, `parent::name()`, and a property the class does not declare is not
 	 * the one a child declares under its name. The code of the class itself is never of the key: the data speak of
@@ -157,7 +166,8 @@ final readonly class MemberPattern
 	 */
 	public function matches(MemberAccess $access, Types $types): bool
 	{
-		if ($access->scopeClass !== null && strcasecmp($access->scopeClass, $this->class) === 0) {
+		$owners = $this->listClasses($types);
+		if ($access->scopeClass !== null && array_any($owners, fn(string $owner) => strcasecmp($access->scopeClass, $owner) === 0)) {
 			return false;
 		}
 
@@ -175,9 +185,9 @@ final readonly class MemberPattern
 
 		foreach ($access->classes as $class) {
 			if (
-				($this->kind === MemberPatternKind::Constructor
-					? strcasecmp($class, $this->class) !== 0
-					: $types->isSubtype($class, $this->class) !== Tristate::Yes)
+				!array_any($owners, fn(string $owner) => $this->kind === MemberPatternKind::Constructor
+					? strcasecmp($class, $owner) === 0
+					: $types->isSubtype($class, $owner) === Tristate::Yes)
 				|| (
 					$this->nonStatic
 					&& $access->kind === MemberKind::StaticMethod
@@ -229,8 +239,7 @@ final readonly class MemberPattern
 	{
 		return $this->canBeMethod()
 			&& strcasecmp($method, $this->name) === 0
-			&& strcasecmp($declaringClass, $this->class) !== 0
-			&& $types->isSubtype($declaringClass, $this->class) === Tristate::Yes;
+			&& $this->isStrictSubtype($declaringClass, $types);
 	}
 
 
@@ -255,8 +264,29 @@ final readonly class MemberPattern
 		return $this->kind === MemberPatternKind::Property
 			&& $this->hook === null
 			&& $property === $this->name
-			&& strcasecmp($declaringClass, $this->class) !== 0
-			&& $types->isSubtype($declaringClass, $this->class) === Tristate::Yes;
+			&& $this->isStrictSubtype($declaringClass, $types);
+	}
+
+
+	/** Whether the class is a subtype of a class of the key other than that class itself. */
+	private function isStrictSubtype(string $class, Types $types): bool
+	{
+		$owners = $this->listClasses($types);
+		return !array_any($owners, fn(string $owner) => strcasecmp($class, $owner) === 0)
+			&& array_any($owners, fn(string $owner) => $types->isSubtype($class, $owner) === Tristate::Yes);
+	}
+
+
+	/**
+	 * The class of the key, and the one replacedClasses writes instead where the code has no class of that name any more,
+	 * as a member of a class the library moved is the member of the class it moved to.
+	 * @return list<string>
+	 */
+	private function listClasses(Types $types): array
+	{
+		return $this->successor !== null && $types->findClassName($this->class) === null
+			? [$this->class, $this->successor]
+			: [$this->class];
 	}
 
 

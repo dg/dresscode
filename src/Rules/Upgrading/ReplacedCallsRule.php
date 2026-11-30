@@ -81,7 +81,7 @@ use function count;
 	Stage::Structure,
 	typesRequired: true,
 	decisions: ['upgrading.packages', 'upgrading.php.deprecatedApi', 'upgrading.api.replacedCalls'],
-	reads: [MemberMapGrammar::ReplacedMembers, MemberMapGrammar::ForbiddenMembers],
+	reads: [MemberMapGrammar::ReplacedMembers, MemberMapGrammar::ForbiddenMembers, MemberMapGrammar::ReplacedClasses],
 	analyses: [Types::class, NameResolver::class],
 )]
 final class ReplacedCallsRule extends NodeRule
@@ -526,7 +526,7 @@ final class ReplacedCallsRule extends NodeRule
 
 	/**
 	 * An attribute is an instantiation of its class, so a key of the constructor takes it, where the code written instead
-	 * creates the same class, whose arguments the attribute then takes over.
+	 * creates the class of the key, whose arguments the attribute then takes over.
 	 */
 	private function enterAttribute(AttributeNode $node, RuleContext $context): void
 	{
@@ -555,7 +555,11 @@ final class ReplacedCallsRule extends NodeRule
 		$new = $rewrite->expression;
 		if (
 			$rewrite->expression !== null
-			&& (!$new instanceof NewNode || !$new->class instanceof NameNode || strcasecmp(ltrim($new->class->text, '\\'), $class) !== 0)
+			&& (
+				!$new instanceof NewNode
+				|| !$new->class instanceof NameNode
+				|| strcasecmp(ltrim($new->class->text, '\\'), $found->entry->pattern->class) !== 0
+			)
 		) {
 			$rewrite = new Rewrite(null, ', but an attribute takes only the arguments of its own class');
 		} elseif (

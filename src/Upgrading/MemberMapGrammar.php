@@ -7,6 +7,8 @@
 
 namespace DressCode\Upgrading;
 
+use DressCode\Config\Layer;
+use DressCode\Values;
 use Nette\Neon\{Entity, Neon};
 use Nette\Schema\{Context, Expect, Schema};
 use Nette\Schema\Elements\{AnyOf, Type};
@@ -130,5 +132,52 @@ final class MemberMapGrammar
 		}
 
 		return $entity->value . '(' . implode(', ', $arguments) . ')';
+	}
+
+
+	/**
+	 * The classes replacedClasses replaces, each by the end of its chain of replacements, the way a run would get there
+	 * pass by pass.
+	 * @return array<string, array{string, ?Layer}>  lowercased replaced class => the class written instead, fully qualified,
+	 * and the section of the upgrading data that laid the last step of the chain
+	 */
+	public static function readReplacedClasses(Values $values): array
+	{
+		$steps = [];
+		foreach ($values->readMap(self::ReplacedClasses) as $old => $new) {
+			$steps[strtolower(ltrim((string) $old, '\\'))] = [
+				ltrim($new, '\\'),
+				$values->getEntryOrigin(self::ReplacedClasses, (string) $old),
+			];
+		}
+
+		$ends = [];
+		foreach (array_keys($steps) as $old) {
+			$ends[$old] = self::findEnd($steps, $old);
+		}
+
+		return $ends;
+	}
+
+
+	/**
+	 * The last step of the chain of replacements the class starts, or its first step where the chain goes round in a circle.
+	 * @param  array<string, array{string, ?Layer}>  $steps
+	 * @return array{string, ?Layer}
+	 */
+	private static function findEnd(array $steps, string $old): array
+	{
+		$seen = [$old => true];
+		$end = $steps[$old];
+		while (isset($steps[$next = strtolower($end[0])])) {
+			if (isset($seen[$next])) {
+				return $steps[$old]; // a circle, which the lint of the data reports
+			}
+
+			$seen[$next] = true;
+			$end = $steps[$next];
+		}
+
+		return $end;
 	}
 }

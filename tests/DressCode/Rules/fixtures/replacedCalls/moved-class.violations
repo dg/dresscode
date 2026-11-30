@@ -1,0 +1,4 @@
+12: Constructor `Acme\Legacy\Range::__construct()` is replaced by `new \Acme\Legacy\Range(exactly: $value)`.
+24: Constructor `Acme\Legacy\Mapper::__construct()` is replaced by `new \Acme\Legacy\Mapper($iterator, $callback)`.
+28: Method `Acme\Legacy\Mapper::flush()` is replaced by `drain(...$args)`, but a declaration is nothing an expression could stand for.
+33: Constructor `Acme\Legacy\Mapper::__construct()` is replaced by `new \Acme\Legacy\Mapper($iterator, $callback)`.

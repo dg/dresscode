@@ -46,7 +46,7 @@ use PhpSyntax\Nodes\Scalar\StringNode;
 	Stage::Structure,
 	typesRequired: true,
 	decisions: ['upgrading.packages', 'upgrading.php.deprecatedApi', 'upgrading.api.replacedMembers'],
-	reads: [MemberMapGrammar::ReplacedCalls],
+	reads: [MemberMapGrammar::ReplacedCalls, MemberMapGrammar::ReplacedClasses],
 	analyses: [Types::class, NameResolver::class],
 )]
 final class ReplacedMembersRule extends NodeRule
