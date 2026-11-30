@@ -1,0 +1,11 @@
+<?php
+// {"api": {"replacedClasses": {"App\\Oldest": "App\\Old", "App\\Old": "App\\Current", "App\\Ping": "App\\Pong", "App\\Pong": "App\\Ping"}}}
+
+namespace App;
+
+use App\Current;
+
+function f(Current $a, Current $b): Ping
+{
+	return new Current;
+}
