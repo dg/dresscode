@@ -81,6 +81,15 @@ test('the path of a file is cut at the front, so that its name stays', function 
 });
 
 
+test('while no file is in progress, the bar says the workers are starting', function () {
+	$stream = stream();
+	$bar = bar($stream);
+	usleep(350_000);
+	$bar->advance(0);
+	Assert::match("\e[?25l  [                    ]  0/10  starting the workers  %a%\r", read($stream));
+});
+
+
 test('the last file erases the line', function () {
 	$stream = stream();
 	$bar = bar($stream);

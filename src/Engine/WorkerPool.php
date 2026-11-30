@@ -286,16 +286,14 @@ final class WorkerPool
 	{
 		$read = array_values($this->sockets);
 		$write = $except = [];
-		$seconds = $watched ? 0 : 1;
-		$microseconds = $watched ? self::ProgressInterval : 0;
+		$timeout = $watched ? self::ProgressInterval : 1_000_000;
 		$server = $this->server;
 		if ($server instanceof \Socket) {
-			$this->acceptPending($server, blocking: $read === []);
+			$this->acceptPending($server, $read === [] ? $timeout : 0);
 			if ($this->accepted === count($this->workers)) {
 				$this->closeServer();
 			} else { // short waits while workers may still be connecting
-				$seconds = 0;
-				$microseconds = 10_000;
+				$timeout = 10_000;
 			}
 		} elseif ($server !== null) {
 			$read[] = $server;
@@ -305,7 +303,7 @@ final class WorkerPool
 			return [];
 		}
 
-		if (@stream_select($read, $write, $except, $seconds, $microseconds) === false) { // @ is escalated to exception
+		if (@stream_select($read, $write, $except, intdiv($timeout, 1_000_000), $timeout % 1_000_000) === false) { // @ is escalated to exception
 			throw new \RuntimeException('Waiting for the workers failed.');
 		}
 
@@ -322,17 +320,17 @@ final class WorkerPool
 	}
 
 
-	/** Accepts every worker waiting to connect; with nothing to do otherwise, waits for the first one. */
-	private function acceptPending(\Socket $server, bool $blocking): void
+	/** Accepts every worker waiting to connect, waiting the microseconds for the first one. */
+	private function acceptPending(\Socket $server, int $timeout): void
 	{
 		while (true) {
 			$read = [$server];
 			$write = $except = null;
-			if (socket_select($read, $write, $except, $blocking ? 1 : 0) !== 1) {
+			if (socket_select($read, $write, $except, intdiv($timeout, 1_000_000), $timeout % 1_000_000) !== 1) {
 				return;
 			}
 
-			$blocking = false;
+			$timeout = 0;
 			$connection = socket_accept($server);
 			if ($connection === false) {
 				return;

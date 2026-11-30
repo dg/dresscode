@@ -12,8 +12,8 @@ use function sprintf;
 
 
 /**
- * One line rewritten in place: how far the run got and which file it waits for, when that one takes unusually long
- * or, where nothing is heard of it until it is done, when it is large.
+ * One line rewritten in place: how far the run got and what it waits for, the workers to start, or a file when that one
+ * takes unusually long or, where nothing is heard of it until it is done, when it is large.
  * Nothing is drawn until the run proves slow enough to be worth watching, and the line is erased at the end.
  * @internal
  */
@@ -76,7 +76,9 @@ final class ProgressBar
 
 		asort($running);
 		$slowest = array_key_first($running);
-		if ($slowest !== null && ($large || $now - $running[$slowest] > self::SlowFile)) {
+		if ($slowest === null) {
+			$line .= $this->console->color('gray', '  starting the workers') . '  ' . StatusLine::formatSpinner($this->console);
+		} elseif ($large || $now - $running[$slowest] > self::SlowFile) {
 			$note = '  ' . ($large ? $this->console->color('yellow', self::formatSize($size)) : StatusLine::formatSpinner($this->console));
 			$room = $this->console->getWidth() - Ansi::measure($line) - Ansi::measure($note) - 2;
 			$line .= $this->console->color('gray', '  ' . Ansi::truncate($slowest, max(1, $room), keepEnd: true)) . $note;
