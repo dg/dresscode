@@ -178,8 +178,14 @@ final readonly class CommandContext
 	/** The name of the tool as it is written everywhere it appears. */
 	public static function formatName(Console $console): string
 	{
-		return $console->color('white', 'DRESS') . $console->color('red', '|')
-			. $console->color('white', 'CODE') . ' ' . $console->color('gray', Application::Version);
+		return self::formatTitle($console) . ' ' . $console->color('gray', Application::Version);
+	}
+
+
+	/** The name of the tool without its version. */
+	public static function formatTitle(Console $console): string
+	{
+		return $console->color('white', 'DRESS') . $console->color('red', '|') . $console->color('white', 'CODE');
 	}
 
 
