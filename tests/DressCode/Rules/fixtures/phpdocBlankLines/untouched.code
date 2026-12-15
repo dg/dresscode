@@ -1,0 +1,45 @@
+<?php
+// {"blankLines.afterPhpdocDescription": 0, "blankLines.betweenAnnotationGroups": 1}
+/**
+ * An example is no annotation:
+ *
+ * ```
+ * Text.
+ *
+ * @param int $a
+ * @return int
+ * ```
+ */
+function fenced() {
+}
+/**
+ * @Table(
+ *     name="order",
+ *     @Index(name="a"),
+ *     @UniqueConstraint(name="b")
+ * )
+ */
+class Nested {
+}
+/**
+ * @deprecated Use something else.
+ *
+ * A paragraph of its own.
+ * @see foo()
+ */
+function paragraph() {
+}
+/**
+ * Mentions an @param inside and {@see foo()}.
+ * Second line.
+ */
+function inline() {
+}
+/**
+ @param int $a
+ @return int
+ */
+function starless($a) {
+}
+/** @var int */
+const One = 1;

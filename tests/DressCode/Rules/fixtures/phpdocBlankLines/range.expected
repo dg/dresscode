@@ -1,0 +1,13 @@
+<?php
+// {"phpdoc.blankLines": "keep", "blankLines.afterPhpdocDescription": "0-1", "blankLines.betweenAnnotationGroups": "keep"}
+/**
+ *
+ * Summary.
+ *
+ * @param int $a
+ *
+ *
+ * @return int
+ */
+function f($a) {
+}

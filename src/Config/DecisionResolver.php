@@ -8,7 +8,7 @@
 namespace DressCode\Config;
 
 use DressCode\{Config, ConfigurationException, Decision, DecisionKind, Domain, Rule, RuleInfo, Value, Values};
-use DressCode\Domains\{Count, Flag, Map, Names, Words};
+use DressCode\Domains\{Count, Flag, Groups, Map, Names, Words};
 use DressCode\Interop\Translator;
 use Nette\Utils\Helpers;
 use function count, is_array, is_bool, is_int, is_string, strlen;
@@ -172,7 +172,11 @@ final readonly class DecisionResolver
 			$decision = is_int($key) ? null : $this->catalogue->find($path);
 			if ($replacing && (!$decision?->domain instanceof Map || !is_array($raw) || $raw === [])) {
 				throw new ConfigurationException("Key `$path!` replaces a map of the layers below with the entries it writes, and `$path` is no such map or gives none; write `$path` without `!`, or `keep` to withdraw the map.");
-			} elseif ($raw === null && !$commandLine && ($decision?->domain instanceof Names || $decision?->domain instanceof Map)) {
+			} elseif (
+				$raw === null
+				&& !$commandLine
+				&& ($decision?->domain instanceof Names || $decision?->domain instanceof Groups || $decision?->domain instanceof Map)
+			) {
 				continue;
 			} elseif ($decision !== null) {
 				$values[$path] = [$decision->accept($raw), $replacing, false];

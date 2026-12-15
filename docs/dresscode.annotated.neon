@@ -147,6 +147,9 @@ blankLines:                                 # a count, a range `0-1` or `1+`, or
 	beforeStatement: {return: 1}            # a count by the kind of statement, narrowing the one above
 	afterStatement: {}
 	afterPhpdoc: 0                          # below a doc comment above what it documents
+	afterPhpdocDescription: 1               # between the description of a doc comment and its first annotation. Also: 0; 0-1; keep
+	betweenAnnotationGroups: 1              # between two annotations of different names, those of one name standing together. Also: 0; 0-1; keep
+	annotationGroups: [[@param, @return]]   # parameter: annotations of different names that stand together
 	belowComment:                           # below a comment, above a statement that is no declaration
 		inlineVar: keep                     # below `/** @var Order $order */`
 	afterAttributes: 0                      # between the last attribute group and the declaration

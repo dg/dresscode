@@ -48,7 +48,7 @@ final readonly class Count extends Domain
 	{
 		$res = $this->describeBounds('');
 		if ($this->range) {
-			$res .= ', a range `1-2`, an open one `1+`';
+			$res .= $this->max === null ? ', a range `1-2`, an open one `1+`' : ", a range `$this->min-$this->max`";
 		}
 
 		foreach ($this->words as $word => $meaning) {
@@ -112,7 +112,7 @@ final readonly class Count extends Domain
 	{
 		$expected = [$this->describeBounds('`')];
 		if ($this->range) {
-			$expected[] = 'a range such as `1-2` or `1+`';
+			$expected[] = $this->max === null ? 'a range such as `1-2` or `1+`' : "a range such as `$this->min-$this->max`";
 		}
 
 		return [...$expected, ...array_map(fn($word) => "`$word`", array_keys($this->words))];

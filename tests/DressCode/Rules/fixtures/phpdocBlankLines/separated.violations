@@ -1,0 +1,7 @@
+5: Expected a blank line before `@param` in the doc comment.
+7: Expected no blank line before `@param` in the doc comment.
+10: Expected a blank line before `@return` in the doc comment.
+21: Expected at most one blank line before `@internal` in the doc comment.
+24: Expected at most one blank line before `@template` in the doc comment.
+29: Expected a blank line before `@return` in the doc comment.
+34: Expected a blank line before `@phpstan-param` in the doc comment.

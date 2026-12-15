@@ -8,7 +8,7 @@
 namespace DressCode;
 
 use DressCode\Config\Layer;
-use DressCode\Domains\{Count, Flag, Map, Names, Shapes, Text, Words};
+use DressCode\Domains\{Count, Flag, Groups, Map, Names, Shapes, Text, Words};
 use Nette\Neon\Neon;
 use function count, is_array, is_bool, is_int, is_string;
 
@@ -24,8 +24,8 @@ final readonly class Value
 		public Domain $domain,
 		/**
 		 * normalized: a list of words, shapes or texts, the first being the one written (Words, Shapes, Text), a range
-		 * `[min, max]` or a word (Count), a bool (Flag), a list of names (Names) or the entries by their names (Map),
-		 * each entry a Value; null for `keep`
+		 * `[min, max]` or a word (Count), a bool (Flag), a list of names (Names), a list of their groups (Groups) or the
+		 * entries by their names (Map), each entry a Value; null for `keep`
 		 */
 		public mixed $content,
 		/** the value as the layer wrote it, for the export */
@@ -238,6 +238,15 @@ final readonly class Value
 	{
 		$this->checkNotKept();
 		$this->checkDomain(Names::class);
+		return $this->content;
+	}
+
+
+	/** @return list<list<string>> */
+	public function getGroups(): array
+	{
+		$this->checkNotKept();
+		$this->checkDomain(Groups::class);
 		return $this->content;
 	}
 

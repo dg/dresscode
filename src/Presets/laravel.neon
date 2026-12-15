@@ -2,8 +2,9 @@
 #
 # The style of Laravel as the preset laravel of Laravel Pint defines it: PER Coding Style with the concatenation, the
 # negation and the instantiation Laravel writes, the arrow function spaced, the imports qualified and sorted, a blank
-# line before `return` and `continue`, the phpDoc trimmed, and without the rules that break a construct over lines,
-# which Pint leaves to the author. What PER Coding Style decides and no fixer of Pint touches stays as written, `keep`.
+# line before `return` and `continue`, the phpDoc trimmed and its annotations grouped, and without the rules that break
+# a construct over lines, which Pint leaves to the author. What PER Coding Style decides and no fixer of Pint touches
+# stays as written, `keep`.
 
 use: perCs
 
@@ -43,6 +44,14 @@ blankLines:
 	beforeDocumentedMember: 1
 	afterDeclare: keep
 	afterAttributes: keep
+	afterPhpdocDescription: 1                # between the description and the first annotation
+	betweenAnnotationGroups: 1               # `@throws` set apart from `@return`
+	annotationGroups:                        # annotations standing together
+		- [@param, @return]
+		- [@property, @property-read, @property-write]
+		- [@deprecated, @link, @see, @since]
+		- [@author, @copyright, @license]
+		- [@category, @package, @subpackage]
 	beforeStatement:                         # set apart from the code above
 		continue: 1+
 		return: 1+

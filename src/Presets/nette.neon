@@ -50,6 +50,8 @@ blankLines:
 	betweenMemberKinds: 0-1                   # members without a doc comment
 	betweenMembers: 0-1
 	beforeDocumentedMember: 1
+	afterPhpdocDescription: 0                 # `@param` right below the description
+	betweenAnnotationGroups: 0                # `@return` right below `@param`
 	bodyStart:
 		blocks: 0
 	bodyEnd:

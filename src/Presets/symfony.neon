@@ -1,9 +1,9 @@
 # Symfony Coding Standards
 #
 # The Symfony Coding Standards as the @Symfony rule set of PHP CS Fixer defines them, without most of its rules about
-# phpDoc, of which it takes only an empty doc comment, the trimming and the canonical types: PER Coding Style, which the
-# set builds on, with the casing, the imports, the blank lines and the whitespace Symfony adds, and without the rules
-# that would break a construct over lines, which Symfony leaves to the author.
+# phpDoc, of which it takes only an empty doc comment, the blank lines and the canonical types: PER Coding Style, which
+# the set builds on, with the casing, the imports, the blank lines and the whitespace Symfony adds, and without the
+# rules that would break a construct over lines, which Symfony leaves to the author.
 
 use: perCs
 
@@ -36,6 +36,14 @@ blankLines:
 	betweenTraitUses: keep
 	afterTraitUses: keep
 	beforeStatement: {return: 1+}             # a `return` set apart from the code above it
+	afterPhpdocDescription: 1                 # between the description and the first annotation
+	betweenAnnotationGroups: 1                # `@return` set apart from `@param`
+	annotationGroups:                         # annotations standing together
+		- [@property, @property-read, @property-write]
+		- [@deprecated, @link, @see, @since]
+		- [@author, @copyright, @license]
+		- [@category, @package, @subpackage]
+		- [@Annotation, @NamedArgumentConstructor, @Target]
 	belowComment:
 		inlineVar: 0                          # `/** @var Order $order */` right above its statement
 

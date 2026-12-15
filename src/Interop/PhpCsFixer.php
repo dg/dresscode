@@ -723,6 +723,34 @@ final class PhpCsFixer
 			},
 			'phpdoc_readonly_class_comment_to_keyword' => ['upgrading.phpdoc.readonly' => 'required'],
 			'phpdoc_scalar' => fn(array $o, Translation $t) => $t->set('phpdoc.types.builtin', 'canonical'),
+			'phpdoc_separation' => function (array $o, Translation $t) {
+				$groups = $o['groups'] ?? [
+					['author', 'copyright', 'license'],
+					['category', 'package', 'subpackage'],
+					['property', 'property-read', 'property-write'],
+					['deprecated', 'link', 'see', 'since'],
+				];
+				if (array_any($groups, fn(array $group) => str_contains(implode(' ', $group), '*'))) {
+					$t->warn('`phpdoc_separation` with `*` in `groups` has no equivalent; DressCode groups annotations by their whole names.');
+				}
+
+				if ($o['skip_unlisted_annotations'] ?? false) {
+					$t->warn('`phpdoc_separation` with `skip_unlisted_annotations=true` has no equivalent; DressCode sets apart the annotations no group names too.');
+				}
+
+				$groups = array_map(
+					fn(array $group) => array_map(
+						fn(string $tag) => "@$tag",
+						array_values(array_filter($group, fn(string $tag) => !str_contains($tag, '*'))),
+					),
+					$groups,
+				);
+				$t->setAll([
+					'blankLines.afterPhpdocDescription' => 1,
+					'blankLines.betweenAnnotationGroups' => 1,
+					'blankLines.annotationGroups' => array_values(array_filter($groups, fn(array $group) => count($group) > 1)),
+				]);
+			},
 			'phpdoc_tag_casing' => function (array $o, Translation $t) {
 				if (array_diff($o['tags'] ?? ['inheritDoc'], ['inheritDoc'])) {
 					$t->warn('`phpdoc_tag_casing` with `tags` other than `inheritDoc` has no equivalent; DressCode writes the annotations it knows in their canonical case.');

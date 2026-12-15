@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 
 use DressCode\{ConfigurationException, Decision, DecisionKind, Domain};
-use DressCode\Domains\{Count, Flag, GrammarEntry, Map, Names, Shapes, Text, Words};
+use DressCode\Domains\{Count, Flag, GrammarEntry, Groups, Map, Names, Shapes, Text, Words};
 use DressCode\Upgrading\MemberPattern;
 use Tester\Assert;
 
@@ -237,6 +237,56 @@ test('names are free, patterns are regular expressions, allowed ones are words',
 		ConfigurationException::class,
 		'Key `x.y` does not take %a%, `constant` naming nothing beside `publicConstant`, `privateConstant`; write the list without `constant`.',
 	);
+});
+
+
+test('a count with a limit shows a range within it', function () {
+	$count = new Count(max: 1);
+	Assert::same('a count from 0 to 1, a range `0-1`', $count->describe());
+	Assert::same([0, 1], $count->accept('0-1', 'x.y')->getCountRange());
+	Assert::exception(
+		fn() => $count->accept('two', 'x.y'),
+		ConfigurationException::class,
+		'Key `x.y` does not take `two`; write a count from `0` to `1` or a range such as `0-1`.',
+	);
+});
+
+
+test('groups are lists of names, each name in one of them, and `...` stands for the groups below', function () {
+	$groups = new Groups(new Names(empty: false, annotations: true));
+	$below = $groups->accept([['@param', '@return']], 'x.y');
+	Assert::same([['@param', '@return']], $below->getGroups());
+	Assert::same('[[@param, @return]]', preg_replace('~["\']~', '', $below->toWrittenText()));
+	Assert::same([], $groups->accept([], 'x.y')->getGroups());
+	Assert::same('a list of groups, each a list of annotations, each with its `@`', $groups->describe());
+
+	$merge = fn(array $above) => $groups->merge($below, $groups->accept($above, 'x.y'), 'x.y')->getGroups();
+	Assert::same([['@see', '@link']], $merge([['@see', '@link']]));
+	Assert::same([['@param', '@return'], ['@see', '@link']], $merge(['...', ['@see', '@link']]));
+	Assert::exception(
+		fn() => $merge(['...', ['@return', '@throws']]),
+		ConfigurationException::class,
+		'Key `x.y` gives `@return` in two groups; write it in one.',
+	);
+
+	Assert::exception(
+		fn() => $groups->accept([['@param', '@return'], ['@return']], 'x.y'),
+		ConfigurationException::class,
+		'Key `x.y` gives `@return` in two groups; write it in one.',
+	);
+	Assert::exception(
+		fn() => $groups->accept(['@param', '@return'], 'x.y'),
+		ConfigurationException::class,
+		'Key `x.y` does not take `@param`; write a list of annotations, each with its `@`.',
+	);
+	Assert::exception(
+		fn() => $groups->accept([['param']], 'x.y'),
+		ConfigurationException::class,
+		'Key `x.y` does not take `param`, an annotation being written with its `@`; write `@param`.',
+	);
+	Assert::exception(fn() => $groups->accept([[]], 'x.y'), ConfigurationException::class);
+	Assert::exception(fn() => $groups->accept([['...', '@see']], 'x.y'), ConfigurationException::class);
+	Assert::exception(fn() => $groups->accept('@param', 'x.y'), ConfigurationException::class);
 });
 
 

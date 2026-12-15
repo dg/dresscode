@@ -420,6 +420,17 @@ final readonly class GrammarEntry extends DressCode\Domain
 	public function describe(): string
 ```
 
+## `DressCode\Domains\Groups`
+
+```php
+final readonly class Groups extends DressCode\Domain
+	public readonly DressCode\Domains\Names $names
+	public function __construct(DressCode\Domains\Names $names = new DressCode\Domains\Names)
+	public function toArray(): array
+	public function describe(): string
+	public function merge(DressCode\Value $below, DressCode\Value $above, string $path = ''): DressCode\Value
+```
+
 ## `DressCode\Domains\Map`
 
 ```php
@@ -956,6 +967,7 @@ final readonly class Value
 	public function getTexts(): list<string>
 	public function getFlag(): bool
 	public function getNames(): list<string>
+	public function getGroups(): list<list<string>>
 	public function getEntries(): array<string, DressCode\Value>
 ```
 

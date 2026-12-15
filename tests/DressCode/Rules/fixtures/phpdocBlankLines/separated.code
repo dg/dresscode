@@ -1,0 +1,37 @@
+<?php
+// {"blankLines.afterPhpdocDescription": 1, "blankLines.betweenAnnotationGroups": 1}
+/**
+ * Heavily needed comment
+ * @param list<string> $input
+ *
+ * @param array{
+ *     a: int,
+ * } $shape
+ * @return list<string>
+ *
+ * @throws LengthException
+ * @throws RangeException
+ **/
+function tight(array $input, array $shape): array {
+}
+/**
+ * Summary.
+ *
+ *
+ * @internal
+ *
+ *
+ * @template T
+ */
+function loose() {
+}
+/** Summary on the first line.
+ * @return int the last line */
+function edges() {
+}
+	/**
+	 * @param int $a
+	 * @phpstan-param positive-int $a
+	 */
+	function indented($a) {
+	}

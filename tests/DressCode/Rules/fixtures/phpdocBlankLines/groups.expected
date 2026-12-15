@@ -1,0 +1,15 @@
+<?php
+// {"blankLines.afterPhpdocDescription": 1, "blankLines.betweenAnnotationGroups": 1, "blankLines.annotationGroups": [["@param", "@return"], ["@see", "@link"]]}
+/**
+ * Summary.
+ *
+ * @param int $a
+ * @return int
+ *
+ * @throws LengthException
+ *
+ * @see foo()
+ * @link https://example.com
+ */
+function f($a) {
+}

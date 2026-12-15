@@ -1,0 +1,16 @@
+<?php
+// {"blankLines.afterPhpdocDescription": 0, "blankLines.betweenAnnotationGroups": 0}
+/**
+ * Summary.
+ *
+ * Description.
+ *
+ * @param int $a
+ *
+ * @return int
+ *
+ *
+ * @throws LengthException
+ */
+function f($a) {
+}

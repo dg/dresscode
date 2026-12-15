@@ -728,6 +728,24 @@ test('a fixer of the names of doc types leaves the notation of an array alone, u
 });
 
 
+test('the groups of annotations are the names set apart from the others, a pattern left out with a warning', function () {
+	$translation = (new Translator)->translate(['phpdoc_separation' => [
+		'groups' => [['param', 'return'], ['throws'], ['ORM*', 'Id']],
+		'skip_unlisted_annotations' => true,
+	]]);
+	Assert::same([
+		'blankLines.afterPhpdocDescription' => 1,
+		'blankLines.betweenAnnotationGroups' => 1,
+		'blankLines.annotationGroups' => [['@param', '@return']],
+	], $translation->decisions);
+	Assert::contains('skip_unlisted_annotations=true', $translation->formatNotes());
+	Assert::contains('`*` in `groups`', $translation->formatNotes());
+
+	$translation = (new Translator)->translate(['phpdoc_separation' => true]);
+	Assert::contains(['@deprecated', '@link', '@see', '@since'], $translation->decisions['blankLines.annotationGroups']);
+});
+
+
 test('a fixer keeping group uses gives way to one making them', function () {
 	$translate = fn(array $rules) => (new Translator)->translate($rules)->decisions['imports.grouping.class'] ?? null;
 	Assert::same(['separated', 'grouped'], $translate(['single_import_per_statement' => ['group_to_single_imports' => false]]));

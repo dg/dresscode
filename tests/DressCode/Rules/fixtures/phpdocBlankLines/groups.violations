@@ -1,0 +1,5 @@
+5: Expected a blank line before `@param` in the doc comment.
+7: Expected no blank line before `@return` in the doc comment.
+8: Expected a blank line before `@throws` in the doc comment.
+9: Expected a blank line before `@see` in the doc comment.
+11: Expected no blank line before `@link` in the doc comment.
