@@ -54,6 +54,9 @@ function parsePhpDoc(string|false $comment): PhpDocNode
 }
 
 
+const TemplateTags = ['@template', '@template-covariant'];
+
+
 /**
  * The names of the templates the doc comments declare, which stand for no class.
  * @return list<string>
@@ -62,8 +65,10 @@ function readTemplates(string|false ...$comments): array
 {
 	$templates = [];
 	foreach ($comments as $comment) {
-		foreach (parsePhpDoc($comment)->getTemplateTagValues() as $tag) {
-			$templates[] = $tag->name;
+		foreach (TemplateTags as $name) {
+			foreach (parsePhpDoc($comment)->getTemplateTagValues($name) as $tag) {
+				$templates[] = $tag->name;
+			}
 		}
 	}
 
@@ -313,10 +318,14 @@ function formatMembers(ReflectionClass $class): array
  */
 function formatTemplates(string|false $comment, ReflectionClass $class): array
 {
-	return array_values(array_map(
-		fn($tag) => "/** @template $tag->name" . ($tag->bound === null ? '' : ' of ' . formatPhpDocType($tag->bound, $class, [])) . ' */',
-		parsePhpDoc($comment)->getTemplateTagValues(),
-	));
+	$lines = [];
+	foreach (TemplateTags as $name) {
+		foreach (parsePhpDoc($comment)->getTemplateTagValues($name) as $tag) {
+			$lines[] = "/** $name $tag->name" . ($tag->bound === null ? '' : ' of ' . formatPhpDocType($tag->bound, $class, [])) . ' */';
+		}
+	}
+
+	return $lines;
 }
 
 

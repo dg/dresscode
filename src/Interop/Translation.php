@@ -318,7 +318,7 @@ final class Translation
 			return $old;
 
 		} elseif (is_bool($old) && is_bool($value)) {
-			return $old || $value;
+			return true; // they differ, so one of them says it
 		}
 
 		$this->noteContradiction($path);
@@ -616,7 +616,7 @@ final class Translation
 		$decisions = $this->decisions;
 		if ($this->qualification !== ['shape' => [], 'fallback' => [], 'optimizedCalls' => false]) {
 			$defaults = self::translateQualification([], [], optimizedCalls: false);
-			foreach (self::translateQualification(...array_values($this->qualification)) as $path => $value) {
+			foreach (self::translateQualification(...$this->qualification) as $path => $value) {
 				if ($defaults[$path] !== $value) {
 					$decisions[$path] = $value;
 				}

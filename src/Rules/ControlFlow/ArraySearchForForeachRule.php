@@ -152,16 +152,17 @@ final class ArraySearchForForeachRule extends NodeRule
 		$inner = $statements[0] ?? null;
 		$outcome = $inner instanceof Statement\ExpressionStatementNode ? $inner->expression : null;
 		$condition = self::readCondition($foreach, $context);
+		$target = $assignment->target;
 		return count($statements) === 2
 			&& $statements[1] instanceof Statement\BreakNode
 			&& $statements[1]->level === null
 			&& $outcome instanceof Expression\AssignmentNode
 			&& $outcome->target instanceof Expression\VariableNode
-			&& self::isVariable($outcome->target, $assignment->target)
+			&& self::isVariable($outcome->target, $target)
 			// the arrow function would read the variable before the call assigns it
 			&& $condition?->find(
 				Expression\VariableNode::class,
-				fn(Expression\VariableNode $variable) => self::isVariable($variable, $assignment->target),
+				fn(Expression\VariableNode $variable) => self::isVariable($variable, $target),
 			) === []
 			? [$foreach, $outcome->expression, $condition, $assignment->expression]
 			: $none;

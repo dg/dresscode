@@ -103,11 +103,11 @@ final class StrictComparisonArgumentRequiredRule extends NodeRule
 			default => [null, null],
 		};
 		$types = $context->findAnalysis(Types::class);
-		$integers = $needle instanceof ArgumentNode && $haystack instanceof ArgumentNode && $types !== null
+		$integers = $needle instanceof ArgumentNode && $types !== null
 			? [$types->isOfType($needle->value, 'int'), $types->isOfType($haystack->value, 'array<int>')]
 			: [];
 		$risk = match (true) {
-			!$needle instanceof ArgumentNode || !$haystack instanceof ArgumentNode => Risk::BehaviorChanges,
+			!$needle instanceof ArgumentNode => Risk::BehaviorChanges,
 			$integers === [Tristate::Yes, Tristate::Yes] => null,
 			in_array(Tristate::No, $integers, true) => Risk::BehaviorChanges,
 			default => Risk::TypeUnknown,

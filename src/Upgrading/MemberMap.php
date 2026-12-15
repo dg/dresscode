@@ -20,7 +20,7 @@ use PhpSyntax\Nodes\Member\MethodNode;
 /**
  * The entries of a map of members by the lowercased name of the member, which is what a rule looks a node up by, and
  * the entry a use or a declaration of a member is of.
- * @template T
+ * @template-covariant T
  */
 final readonly class MemberMap
 {

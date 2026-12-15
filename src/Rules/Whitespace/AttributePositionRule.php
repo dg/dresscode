@@ -129,8 +129,8 @@ final class AttributePositionRule extends GapRule
 			return false;
 		}
 
-		$hooks = $owner->hooks;
-		return $gap->once($hooks, fn(): bool => NodeHelpers::isMultiline($owner->openBrace, $hooks->getItems(), $owner->closeBrace));
+		[$open, $hooks, $close] = [$owner->openBrace, $owner->hooks, $owner->closeBrace];
+		return $gap->once($hooks, fn(): bool => NodeHelpers::isMultiline($open, $hooks->getItems(), $close));
 	}
 
 

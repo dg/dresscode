@@ -114,7 +114,7 @@ final class Types implements PassAnalysis
 			}
 		}
 
-		if ($start === null || $end === null) {
+		if ($start === null) {
 			return null;
 		} elseif ($node instanceof ExpressionNode || $node instanceof MethodNode) {
 			$this->spans["$start:$end"][] = $node;

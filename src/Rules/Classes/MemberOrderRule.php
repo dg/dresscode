@@ -184,7 +184,7 @@ final class MemberOrderRule extends NodeRule
 			$member instanceof MethodNode => ['method', $member->modifiers],
 			default => [null, null],
 		};
-		if ($base === null || $modifiers === null) {
+		if ($base === null) {
 			return [];
 		}
 

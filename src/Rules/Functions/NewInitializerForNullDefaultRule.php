@@ -64,7 +64,7 @@ final class NewInitializerForNullDefaultRule extends NodeRule
 		$features = NodeHelpers::listInitializerFeatures($context->phpVersion);
 		foreach ($node->body->statements->getItems() as $statement) {
 			[$name, $new, $keep] = ($statement->hasInnerComment() ? null : self::readFallback($statement)) ?? [null, null, null];
-			if ($name === null || $new === null || isset($seen[$name]) || !self::isConstantNew($new, $features)) {
+			if ($name === null || isset($seen[$name]) || !self::isConstantNew($new, $features)) {
 				return;
 			}
 

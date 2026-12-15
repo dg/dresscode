@@ -11,7 +11,7 @@ namespace DressCode\Upgrading;
 /**
  * An entry of a map of members: its key, what the rule keeps of its value, and the decision a use of it is reported
  * under, the map itself or the requirement that laid the upgrading data holding it.
- * @template T
+ * @template-covariant T
  */
 final readonly class MemberMapEntry
 {

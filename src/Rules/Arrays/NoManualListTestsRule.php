@@ -56,7 +56,7 @@ final class NoManualListTestsRule extends NodeRule
 		[$array, $call, $risky] = self::readTest($node->left, $node->right, $context)
 			?? self::readTest($node->right, $node->left, $context)
 			?? [null, null, false];
-		if ($array === null || $call === null || $node->hasInnerComment()) {
+		if ($array === null || $node->hasInnerComment()) {
 			return;
 		}
 

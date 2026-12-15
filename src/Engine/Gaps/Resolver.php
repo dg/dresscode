@@ -309,7 +309,6 @@ final class Resolver
 			}
 		}
 
-		// @phpstan-ignore return.type (each component keeps the type of its property, which `$claim->$component` hides)
 		return $decided;
 	}
 

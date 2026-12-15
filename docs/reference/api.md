@@ -852,7 +852,7 @@ final readonly class FunctionPattern
 ## `DressCode\Upgrading\MemberMap`
 
 ```php
-/** @template T */
+/** @template-covariant T */
 final readonly class MemberMap
 	/** @template V */
 	public static function fromValues(DressCode\Values $values, string $path, ?Closure(mixed, DressCode\Upgrading\MemberPattern, string): V $convert = null): ($convert is null ? DressCode\Upgrading\MemberMap<mixed> : DressCode\Upgrading\MemberMap<V>)
@@ -870,7 +870,7 @@ final readonly class MemberMap
 ## `DressCode\Upgrading\MemberMapEntry`
 
 ```php
-/** @template T */
+/** @template-covariant T */
 final readonly class MemberMapEntry
 	public readonly DressCode\Upgrading\MemberPattern $pattern
 	public readonly T $value
@@ -901,7 +901,7 @@ final class MemberMapGrammar
 ## `DressCode\Upgrading\MemberMapMatch`
 
 ```php
-/** @template T */
+/** @template-covariant T */
 final readonly class MemberMapMatch
 	public readonly DressCode\Upgrading\MemberMapEntry<T> $entry
 	public readonly DressCode\Analyses\MemberAccess $access

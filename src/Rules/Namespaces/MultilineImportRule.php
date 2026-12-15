@@ -80,11 +80,12 @@ final class MultilineImportRule extends GapRule
 			return null;
 		}
 
-		return $gap->once($node, function () use ($node, $gap): ?array {
+		[$open, $close] = [$node->openBrace, $node->closeBrace];
+		return $gap->once($node, function () use ($node, $open, $close, $gap): ?array {
 			$names = $node->items->getItems();
-			if (NodeHelpers::isMultiline($node->openBrace, $names, $node->closeBrace)) {
-				[$itemShape, $edgeShape] = $this->layout->findShapes($node->openBrace, $node->closeBrace);
-				return $this->layout->claim($names, $node->closeBrace, $itemShape, $edgeShape, 'the names span several lines');
+			if (NodeHelpers::isMultiline($open, $names, $close)) {
+				[$itemShape, $edgeShape] = $this->layout->findShapes($open, $close);
+				return $this->layout->claim($names, $close, $itemShape, $edgeShape, 'the names span several lines');
 			}
 
 			$lineLength = $gap->style->maxLineLength;

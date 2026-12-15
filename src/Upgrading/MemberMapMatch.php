@@ -13,7 +13,7 @@ use DressCode\Analyses\MemberAccess;
 /**
  * The entry of a map of members an access was found under, the access, and how the arguments of the call bind to the
  * key where the call was asked about.
- * @template T
+ * @template-covariant T
  */
 final readonly class MemberMapMatch
 {
