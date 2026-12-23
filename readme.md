@@ -104,6 +104,14 @@ paths:
 
  <!---->
 
+Supported Versions
+==================
+
+Version **1.4** is supported. Versions 1.3 and older have reached their end of support
+and receive no further fixes.
+
+ <!---->
+
 Changes only what it touches: a lossless syntax tree instead of a token array
 ============================================================================
 
