@@ -1,0 +1,9 @@
+<?php
+// {"class.global":"imported","function.global":"bare","function.optimized":"bare","constant.global":"bare","constant.optimized":"bare"}
+// nameResolution certain
+namespace App;
+
+echo \list(1), ucfirst('x'), \list, E_ALL;
+$a = $b instanceof \Enum and $c;
+foreach (\ENUM as $x) {
+}

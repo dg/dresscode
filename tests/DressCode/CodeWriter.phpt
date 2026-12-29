@@ -66,6 +66,17 @@ function addAttributes(string $code, string $class): string
 }
 
 
+test('writeClass(): a class is imported unless its short name is a keyword', function () {
+	$file = (new Parser)->parse("<?php\nnamespace A;\n\nreturn 1;\n");
+	[$number] = $file->find(IntegerNode::class);
+	Assert::same('\B\match', CodeWriter::writeClass('B\match', $number, createWriterContext($file)));
+	Assert::same("<?php\nnamespace A;\n\nreturn 1;\n", (string) $file);
+
+	Assert::same('C', CodeWriter::writeClass('B\C', $number, createWriterContext($file)));
+	Assert::contains('use B\C;', (string) $file);
+});
+
+
 test('addImport(): the first import stands under the open tag', function () {
 	Assert::same("<?php\n\nuse New\\B;\n\n\$x = 1;\n", addImport("<?php\n\$x = 1;\n"));
 	Assert::same(

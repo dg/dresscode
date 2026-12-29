@@ -157,7 +157,7 @@ final class GlobalNameQualificationRule extends NodeRule
 		if ($target === null) {
 			// an import the markup leaves no line for or a silenced name refuses stays to be written by hand, one whose name
 			// is taken is no import to write
-			$first = $forms[0] === QualificationPolicy::Imported && self::isNameImportable($scope, $kind, $global, $context)
+			$first = $forms[0] === QualificationPolicy::Imported && self::isNameImportable($scope, $kind, $global, $occurrences, $context)
 				? array_find($wrong, fn(array $occurrence) => !$context->isSilenced($occurrence[0], decision: $decision))
 				: null;
 			if ($first !== null) {
@@ -199,6 +199,10 @@ final class GlobalNameQualificationRule extends NodeRule
 		$aliasSpelled = false;
 		foreach ($wrong as $occurrence) {
 			[$name, $form, $spelled] = $occurrence;
+			if ($target === QualificationPolicy::Imported && !NameReferences::isReadAsName((string) $alias, $name)) {
+				continue;
+			}
+
 			$named = NameReferences::describe($kind, $spelled);
 			[$message, $written] = match ($target) {
 				QualificationPolicy::Imported => ["$named must be imported.", $alias],
@@ -266,12 +270,14 @@ final class GlobalNameQualificationRule extends NodeRule
 		$bare = array_filter($occurrences, fn(array $occurrence) => $occurrence[1] === QualificationPolicy::Bare);
 		foreach ($forms as $form) {
 			$open = match ($form) {
-				QualificationPolicy::Bare => $kind !== SymbolKind::ClassLike && self::canFallBack($scope, $kind, $global, $context),
+				QualificationPolicy::Bare => $kind !== SymbolKind::ClassLike
+					&& self::canBeWrittenBare($global, $occurrences)
+					&& self::canFallBack($scope, $kind, $global, $context),
 				QualificationPolicy::Imported => $alias !== null || (
 					// an added import would take over the bare names, which a tolerated bare form keeps and a silenced one refuses
 					!($bare !== [] && in_array(QualificationPolicy::Bare, $forms, true))
 					&& CodeWriter::canAddImport($scope)
-					&& self::isNameImportable($scope, $kind, $global, $context)
+					&& self::isNameImportable($scope, $kind, $global, $occurrences, $context)
 					&& !array_any($bare, fn(array $occurrence) => $context->isSilenced($occurrence[0], decision: $decision))
 				),
 				default => true,
@@ -288,11 +294,18 @@ final class GlobalNameQualificationRule extends NodeRule
 	/**
 	 * Whether the name of the global symbol is free for an import of it: no keyword, no import or declaration takes it,
 	 * and for a class no name of the namespace the import would redirect.
+	 * @param  list<array{NameNode, string, string}>  $occurrences
 	 */
-	private static function isNameImportable(NamespaceNode $scope, SymbolKind $kind, string $global, RuleContext $context): bool
+	private static function isNameImportable(
+		NamespaceNode $scope,
+		SymbolKind $kind,
+		string $global,
+		array $occurrences,
+		RuleContext $context,
+	): bool
 	{
 		$resolver = $context->getAnalysis(NameResolver::class);
-		return !NameNode::fromText($global)->isKeyword()
+		return self::canBeWrittenBare($global, $occurrences)
 			&& $resolver->isAliasFree($global, $kind, $scope)
 			&& ($kind !== SymbolKind::ClassLike || array_all(
 				array_keys(
@@ -300,6 +313,16 @@ final class GlobalNameQualificationRule extends NodeRule
 				),
 				fn(string $target) => strcasecmp($target, $global) === 0,
 			));
+	}
+
+
+	/**
+	 * Whether the bare name can stand in every occurrence of the global symbol.
+	 * @param  list<array{NameNode, string, string}>  $occurrences
+	 */
+	private static function canBeWrittenBare(string $global, array $occurrences): bool
+	{
+		return array_all($occurrences, fn(array $occurrence) => NameReferences::isReadAsName($global, $occurrence[0]));
 	}
 
 

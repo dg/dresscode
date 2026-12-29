@@ -37,6 +37,7 @@ final class CodeWriter
 			&& str_contains($class, '\\')
 			&& $scope !== null
 			&& self::canAddImport($scope)
+			&& !NameNode::fromText(QualifiedNames::stripNamespace($class))->isKeyword()
 			&& $resolver->isAliasFree(QualifiedNames::stripNamespace($class), SymbolKind::ClassLike, $at)
 		) {
 			self::addImport($scope, SymbolKind::ClassLike, $class, $context);

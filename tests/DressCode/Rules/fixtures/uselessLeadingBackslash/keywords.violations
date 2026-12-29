@@ -1,0 +1,4 @@
+5: Useless leading backslash of `\Lib\list`, because an import names the fully qualified name anyway.
+8: Useless leading backslash of `\Enum`, because the code stands in the global namespace.
+17: Useless leading backslash of `\Foo\match`, because the code stands in the global namespace.
+18: Useless leading backslash of `\Enum`, because the code stands in the global namespace.

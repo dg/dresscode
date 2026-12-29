@@ -1,0 +1,21 @@
+<?php
+use \Enum as BaseEnum;
+use \match as Matcher;
+use \Namespace\Order;
+use \Lib\list as Items;
+
+#[\match]
+class A extends \match implements \Enum
+{
+	use \list;
+}
+$a = new \match;
+$b = \list(1);
+$c = \__LINE__;
+$d = \exit;
+$e = new \Namespace\Bar;
+$f = new \Foo\match;
+$g = $a instanceof \Enum && $b;
+$h = $a instanceof \Enum and $b;
+foreach (\ENUM as $x) {
+}

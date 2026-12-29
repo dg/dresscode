@@ -17,7 +17,7 @@ use PHPStan\PhpDocParser\Ast\PhpDoc\{GenericTagValueNode, PhpDocNode, PhpDocTagN
 use PHPStan\PhpDocParser\Ast\Type\{ArrayShapeItemNode, IdentifierTypeNode, ObjectShapeItemNode, UnionTypeNode};
 use PHPStan\PhpDocParser\Lexer\Lexer;
 use PhpSyntax\Analyses\NameResolver;
-use PhpSyntax\{NameForm, SymbolKind, Trivia};
+use PhpSyntax\{Lexer as CodeLexer, NameForm, SymbolKind, Token, Trivia};
 use PhpSyntax\Nodes\{FileNode, NameNode, UseItemNode};
 use PhpSyntax\Nodes\Statement\{NamespaceNode, UseNode};
 use function count, in_array, is_array, is_string, strlen;
@@ -296,6 +296,18 @@ final class NameReferences
 	{
 		$resolved = $resolver->resolve($name);
 		return substr($resolved, 0, strlen($resolved) - strlen($name->text) + strlen($name->parts[0]));
+	}
+
+
+	/**
+	 * Whether the text written in place of the name is read as a name reaching what it spells: a keyword is not (`match`),
+	 * nor is `Enum` before a word (`use Enum as Base`), and `Namespace\Foo` is a name relative to the namespace.
+	 */
+	public static function isReadAsName(string $text, NameNode $place): bool
+	{
+		$next = $place->token->getNext();
+		$tokens = new CodeLexer()->tokenize("<?php $text $next?->text", withPositions: false);
+		return $tokens[0]->is([Token::Identifier, Token::NameQualified]);
 	}
 
 

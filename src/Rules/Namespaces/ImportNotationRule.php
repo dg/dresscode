@@ -263,7 +263,8 @@ final class ImportNotationRule extends NodeRule
 
 	/**
 	 * The namespace every name of the statement stands in; null where they stand in several of them, where one
-	 * stands in the global namespace, and where a leading backslash makes the namespace a matter of another rule.
+	 * stands in the global namespace, where a leading backslash makes the namespace a matter of another rule, and where
+	 * the short name would be no name in a group (`Foo\match as Bar`).
 	 */
 	private static function findNamespace(UseNode $stmt): ?string
 	{
@@ -275,7 +276,11 @@ final class ImportNotationRule extends NodeRule
 		foreach ($stmt->items->getItems() as $item) {
 			$name = $item->name->text;
 			$position = strrpos($name, '\\');
-			if ($position === false || str_starts_with($name, '\\')) {
+			if (
+				$position === false
+				|| str_starts_with($name, '\\')
+				|| !NameReferences::isReadAsName($item->name->shortName, $item->name)
+			) {
 				return null;
 			}
 

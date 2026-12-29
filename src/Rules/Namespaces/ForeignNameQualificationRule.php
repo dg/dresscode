@@ -185,7 +185,10 @@ final class ForeignNameQualificationRule extends NodeRule
 			$earlier = $imported[$kind->name][$key] ?? null;
 			if (!str_contains($short, '\\') || ($earlier !== null && strcasecmp($earlier, $full) === 0)) {
 				$shortened = str_contains($short, '\\') ? $alias : $short;
-				if ($context->report($name, "The fully qualified name `\\$full` must be written `$shortened`.", decision: $decision)) {
+				if (
+					NameReferences::isReadAsName($shortened, $name)
+					&& $context->report($name, "The fully qualified name `\\$full` must be written `$shortened`.", decision: $decision)
+				) {
 					$name->text = $shortened;
 				}
 
@@ -195,7 +198,8 @@ final class ForeignNameQualificationRule extends NodeRule
 			$targets ??= self::collectShortNameTargets($scope, $resolver, $context->getAnalysis(PhpDoc::class));
 			if (
 				$earlier !== null
-				|| NameNode::fromText($alias)->isKeyword() // a keyword is no name a bare call or reference could stand on
+				|| !NameReferences::isReadAsName($alias, $name) // a keyword is no name the reference could be written with
+				|| !NameReferences::isReadAsName($full, $name) // an import of `Namespace\Foo` would be a relative one
 				|| !$resolver->isAliasFree($alias, $kind, $name)
 				|| array_any(array_keys($targets[$kind->name][$key] ?? []), fn(string $target) => strcasecmp($target, $full) !== 0)
 			) {
@@ -240,7 +244,7 @@ final class ForeignNameQualificationRule extends NodeRule
 		$target = $resolver->getImports($kind, $name)[NameReferences::toKey($kind, $name->shortName)] ?? null;
 		if (
 			($target === null || strcasecmp($target, $full) === 0)
-			&& !NameNode::fromText($name->shortName)->isKeyword()
+			&& NameReferences::isReadAsName($name->shortName, $name)
 			&& $context->report($name, "The fully qualified name `\\$full` must be written `{$name->shortName}`.", decision: $decision)
 		) {
 			$name->text = $name->shortName;

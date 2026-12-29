@@ -1,0 +1,2 @@
+6: Global function `ucfirst()` must be written without the leading backslash.
+6: Global constant `E_ALL` must be written without the leading backslash.

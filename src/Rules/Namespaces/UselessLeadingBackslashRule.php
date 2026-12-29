@@ -91,15 +91,17 @@ final class UselessLeadingBackslashRule extends NodeRule
 			? array_map(fn(UseItemNode $item) => $item->name, $node->items->getItems())
 			: [$node->prefix];
 		foreach ($names as $name) {
+			$bare = implode('\\', $name->parts);
 			if (
 				$name->form === NameForm::FullyQualified
+				&& NameReferences::isReadAsName($bare, $name)
 				&& $context->report(
 					$name,
 					"Useless leading backslash of `{$name->token->text}`, because an import names the fully qualified name anyway.",
 					decision: self::InImport,
 				)
 			) {
-				$name->text = substr($name->token->text, 1);
+				$name->text = $bare;
 			}
 		}
 	}
@@ -113,11 +115,13 @@ final class UselessLeadingBackslashRule extends NodeRule
 
 		$resolver = $context->getAnalysis(NameResolver::class);
 		$parts = $node->parts;
+		$bare = implode('\\', $parts);
 		// the first segment of a qualified name goes through the class imports whatever the name stands for
 		$kind = count($parts) > 1 ? SymbolKind::ClassLike : $node->symbolKind;
 		if (
 			$resolver->getNamespace($node) !== ''
 			|| isset($resolver->getImports($kind, $node)[NameReferences::toKey($kind, $parts[0])])
+			|| !NameReferences::isReadAsName($bare, $node)
 			|| !$context->report(
 				$node,
 				"Useless leading backslash of `{$node->token->text}`, because the code stands in the global namespace.",
@@ -127,6 +131,6 @@ final class UselessLeadingBackslashRule extends NodeRule
 			return;
 		}
 
-		$node->text = implode('\\', $parts);
+		$node->text = $bare;
 	}
 }

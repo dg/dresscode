@@ -1,0 +1,10 @@
+<?php
+// {"class.otherNamespace":"imported"}
+namespace App;
+
+use Foo\Enum;
+use Foo\match;
+
+$a = new Enum;
+$b = $a instanceof \Foo\Enum and $c;
+$d = new \Foo\match;

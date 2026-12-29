@@ -1,0 +1,8 @@
+<?php
+// {"grouping.class": "grouped", "grouping.function": "grouped", "grouping.constant": "grouped"}
+
+namespace Demo;
+
+use Lib\match as Matcher;
+use Lib\Enum as BaseEnum;
+use Lib\{A, B};

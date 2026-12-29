@@ -1,0 +1,8 @@
+<?php
+// {"class.global":"imported"}
+namespace App;
+
+use Enum;
+
+$a = new Enum;
+$b = $a instanceof \Enum and $c;
