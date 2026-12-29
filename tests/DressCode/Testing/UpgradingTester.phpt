@@ -303,6 +303,10 @@ test('what the data of a package forbid is deprecated where the installed code s
 			forbiddenMembers:
 				Acme\Lib\Form::redraw: there is no replacement
 				Acme\Lib\Form::refresh: there is no replacement
+				Acme\Lib\Form::reset: there is no replacement
+				Acme\Lib\Form::$width: there is no replacement
+				Acme\Lib\Form::$title: there is no replacement
+				Acme\Lib\Form::Small: there is no replacement
 			forbiddenClasses:
 				Acme\Lib\Gone: there is no replacement
 			forbiddenFunctions:
@@ -313,9 +317,22 @@ test('what the data of a package forbid is deprecated where the installed code s
 		<?php
 
 		namespace Acme\Lib {
-			class Form
+			class Control
 			{
+				private function reset(): void {}
+			}
+
+			/** @property string $title */
+			class Form extends Control
+			{
+				private const Small = 1;
+
+				private int $width;
+				private string $title;
+
 				public function redraw(): void {}
+
+				public function __get(string $name): mixed {}
 			}
 
 			function acme_kept(): void {}
@@ -326,6 +343,8 @@ test('what the data of a package forbid is deprecated where the installed code s
 			{
 				$form->redraw();
 				$form->refresh();
+				$form->reset();
+				echo $form->width, $form->title, \Acme\Lib\Form::Small;
 				new \Acme\Lib\Gone;
 				\Acme\Lib\acme_kept();
 				acme_gone();
@@ -341,6 +360,11 @@ test('what the data of a package forbid is deprecated where the installed code s
 		[
 			'Method `Acme\Lib\Form::redraw()` is deprecated: there is no replacement, since acme/lib 3.0.',
 			'Method `Acme\Lib\Form::refresh()` is removed: there is no replacement, since acme/lib 3.0.',
+			// a private member is out of reach, unless an annotation offers it
+			'Method `Acme\Lib\Form::reset()` is removed: there is no replacement, since acme/lib 3.0.',
+			'Property `Acme\Lib\Form::$width` is removed: there is no replacement, since acme/lib 3.0.',
+			'Property `Acme\Lib\Form::$title` is deprecated: there is no replacement, since acme/lib 3.0.',
+			'Constant `Acme\Lib\Form::Small` is removed: there is no replacement, since acme/lib 3.0.',
 			'Class `Acme\Lib\Gone` is removed: there is no replacement, since acme/lib 3.0.',
 			'Function `Acme\Lib\acme_kept()` is deprecated: there is no replacement, since acme/lib 3.0.',
 			'Function `acme_gone()` is removed: there is no replacement, since acme/lib 3.0.',

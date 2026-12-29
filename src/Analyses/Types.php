@@ -10,7 +10,7 @@ namespace DressCode\Analyses;
 use DressCode\Tristate;
 use PhpParser\Node as ParserNode;
 use PhpParser\Node\Expr;
-use PHPStan\Analyser\Scope;
+use PHPStan\Analyser\{OutOfClassScope, Scope};
 use PHPStan\Node\{InstantiationCallableNode, MethodCallableNode, StaticMethodCallableNode};
 use PHPStan\Php\PhpVersion;
 use PHPStan\Reflection\{
@@ -936,15 +936,22 @@ final class Types implements PassAnalysis
 	}
 
 
-	/** Whether the class still has the member in any form, declared or magic as PHPStan sees it; a constructor where it has the class. */
+	/**
+	 * Whether the class still has the member in any form but a private one, declared or magic as PHPStan sees it;
+	 * a constructor where it has the class.
+	 */
 	public function knowsMember(string $class, MemberKind $kind, string $name): bool
 	{
 		$reflection = $this->phpstan->findClass($class);
 		return $reflection !== null && match ($kind) {
-			MemberKind::Constant => $reflection->hasConstant($name),
-			MemberKind::Method, MemberKind::StaticMethod => $reflection->hasMethod($name),
-			MemberKind::Property => $reflection->hasInstanceProperty($name),
-			MemberKind::StaticProperty => $reflection->hasStaticProperty($name),
+			MemberKind::Constant => $reflection->hasConstant($name)
+				&& !$reflection->getConstant($name)->isPrivate(),
+			MemberKind::Method, MemberKind::StaticMethod => $reflection->hasMethod($name)
+				&& !$reflection->getMethod($name, new OutOfClassScope)->isPrivate(),
+			MemberKind::Property => $reflection->hasInstanceProperty($name)
+				&& !$reflection->getInstanceProperty($name, new OutOfClassScope)->isPrivate(),
+			MemberKind::StaticProperty => $reflection->hasStaticProperty($name)
+				&& !$reflection->getStaticProperty($name)->isPrivate(),
 			MemberKind::Constructor => true,
 		};
 	}
