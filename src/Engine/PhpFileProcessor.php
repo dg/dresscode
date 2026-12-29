@@ -10,7 +10,7 @@ namespace DressCode\Engine;
 use DressCode\{Analyses, ConfigurationException, ConvergenceException, FileResult, Rule, RuleException, Style, Violation};
 use PhpSyntax\Nodes\FileNode;
 use PhpSyntax\Nodes\Statement\{NamespaceNode, UseNode};
-use PhpSyntax\{ParseException, Parser, SymbolKind};
+use PhpSyntax\{ParseException, Parser, Printer, SymbolKind};
 
 
 /**
@@ -98,9 +98,17 @@ final readonly class PhpFileProcessor implements FileProcessor
 			} catch (RuleException $e) {
 				// the types refuse code PHP would not compile, whichever rule asks for them first
 				$previous = $e->getPrevious();
-				return $previous instanceof Analyses\UncompilableCodeException
-					? self::createSyntaxError($path, $code, new ParseException($previous->getMessage()), $rounds)
-					: throw $e;
+				if (!$previous instanceof Analyses\UncompilableCodeException) {
+					throw $e;
+				}
+
+				try {
+					self::checkImports($this->parser->parse(Printer::print($file))); // a fix may have broken it, not the file
+				} catch (ParseException $e) {
+					return self::createParseFailure($path, $code, $e);
+				}
+
+				return self::createSyntaxError($path, $code, new ParseException($previous->getMessage()), $rounds);
 			}
 
 			$first ??= $result;

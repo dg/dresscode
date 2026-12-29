@@ -7,6 +7,7 @@ use PhpSyntax\{Node, Token};
 use PhpSyntax\Nodes\Expression\VariableNode;
 use PhpSyntax\Nodes\{IdentifierNode, UseItemNode};
 use PhpSyntax\Nodes\Scalar\IntegerNode;
+use PhpSyntax\Nodes\Statement\EchoNode;
 use Tester\Assert;
 
 require __DIR__ . '/../../bootstrap.php';
@@ -80,6 +81,27 @@ final class RemoveInteger extends NodeRule
 	{
 		if ($node instanceof IntegerNode && $context->report($node, 'Remove.')) {
 			$node->remove();
+		}
+	}
+}
+
+
+/** Refuses an `echo` without an integer, as the types refuse code PHP would not compile. */
+#[RuleInfo(Stage::Structure)]
+final class RefuseEcho extends NodeRule
+{
+	use ProjectDecision;
+
+	public function getVisitedNodes(): array
+	{
+		return [EchoNode::class];
+	}
+
+
+	public function enter(Node|Token $node, RuleContext $context): void
+	{
+		if ($node instanceof EchoNode && $node->find(IntegerNode::class) === []) {
+			throw new Analyses\UncompilableCodeException('Syntax error');
 		}
 	}
 }
@@ -283,6 +305,17 @@ test('a fixed code that no longer parses fails the file in any run', function ()
 		Assert::null($result->output);
 		Assert::match('The fixed code no longer parses: %a%', (string) $result->failure);
 	}
+});
+
+
+test('code the types refuse is a syntax error of the file, and a failure of the fix that broke it', function () {
+	$result = processor([new RefuseEcho])->process('a.php', "<?php\necho \$a;\n");
+	Assert::same('Syntax error', $result->syntaxError);
+	Assert::null($result->failure);
+
+	$result = processor([new RemoveInteger, new RefuseEcho])->process('a.php', "<?php\necho 1;\n");
+	Assert::null($result->syntaxError);
+	Assert::same('The fixed code no longer parses: Unexpected `;` on line 2.', $result->failure);
 });
 
 
