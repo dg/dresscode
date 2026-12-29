@@ -1,0 +1,7 @@
+<?php
+// {"constant.otherNamespace":"imported","constant.currentNamespace":"bare"}
+namespace App;
+
+use const Foo\Other;
+
+echo \Foo\true, \App\null, Other, true, null;

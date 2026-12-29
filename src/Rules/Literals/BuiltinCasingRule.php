@@ -9,7 +9,8 @@ namespace DressCode\Rules\Literals;
 
 use DressCode\{Decision, NodeRule, RuleContext, RuleInfo, Stage, Values};
 use DressCode\Domains\Words;
-use PhpSyntax\{Node, Token};
+use PhpSyntax\Analyses\NameResolver;
+use PhpSyntax\{Node, SymbolKind, Token};
 use PhpSyntax\Nodes\{IdentifierNode, NameNode};
 use PhpSyntax\Nodes\Scalar\{BooleanNode, MagicConstantNode, NullNode};
 use function count, in_array;
@@ -17,9 +18,10 @@ use function count, in_array;
 
 /**
  * The casing of keywords, `self` and `parent` included, of `true`, `false` and `null`, and of magic constants such
- * as `__DIR__`. A leading backslash of `\true` is part of how the literal is written and stays.
+ * as `__DIR__`. A leading backslash of `\true` is part of how the literal is written and stays. A literal in whose
+ * case an import names a constant (`use const Foo\true`) is left as it is, the case telling the two apart.
  */
-#[RuleInfo(Stage::Structure)]
+#[RuleInfo(Stage::Structure, analyses: [NameResolver::class])]
 final class BuiltinCasingRule extends NodeRule
 {
 	private const Keyword = 'casing.keyword';
@@ -133,8 +135,23 @@ final class BuiltinCasingRule extends NodeRule
 		$message = $node instanceof MagicConstantNode
 			? "The magic constant `$text` must be written `$wanted`."
 			: "The literal `$text` must be written `$wanted`.";
-		if ($wanted !== $text && $context->report($node, $message, decision: $decision)) {
+		if (
+			$wanted !== $text
+			&& !self::isImported([$text, $wanted], $node, $context)
+			&& $context->report($node, $message, decision: $decision)
+		) {
 			$node->token->setText($wanted);
 		}
+	}
+
+
+	/**
+	 * Whether an import gives one of the names to a constant.
+	 * @param  list<string>  $names
+	 */
+	private static function isImported(array $names, Node $at, RuleContext $context): bool
+	{
+		$imports = $context->getAnalysis(NameResolver::class)->getImports(SymbolKind::Constant, $at);
+		return array_any($names, fn(string $name) => isset($imports[$name]));
 	}
 }

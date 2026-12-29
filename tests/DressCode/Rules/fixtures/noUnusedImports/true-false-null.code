@@ -1,0 +1,8 @@
+<?php
+namespace App;
+
+use const Foo\true;
+use const Foo\false;
+use const Foo\other as null;
+
+echo true, FALSE, \false, null;

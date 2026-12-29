@@ -21,7 +21,8 @@ use function count;
  * `use Foo\Bar;`, not `use \Foo\Bar;`. Code in the global namespace references classes, functions and constants
  * without it: `new Foo`, `strlen()`, `PHP_EOL`, never `\Foo`; a name whose first segment is shadowed by an import
  * keeps it, because there `\Foo` and `Foo` are two different things. Inside a namespace the backslash says which
- * name is meant and stays, except before `true`, `false` and `null`, which no namespace can declare.
+ * name is meant and stays, except before `true`, `false` and `null`, which no namespace can declare and only an import
+ * can give to another constant.
  */
 #[RuleInfo(Stage::Structure, analyses: [NameResolver::class])]
 final class UselessLeadingBackslashRule extends NodeRule
@@ -73,6 +74,7 @@ final class UselessLeadingBackslashRule extends NodeRule
 		} elseif (
 			($node instanceof BooleanNode || $node instanceof NullNode)
 			&& str_starts_with($text = $node->token->text, '\\')
+			&& !isset($context->getAnalysis(NameResolver::class)->getImports(SymbolKind::Constant, $node)[substr($text, 1)])
 			&& $context->report(
 				$node,
 				"Useless leading backslash of `$text`, because `true`, `false` and `null` are the same in every namespace.",

@@ -19,6 +19,7 @@ use PHPStan\PhpDocParser\Lexer\Lexer;
 use PhpSyntax\Analyses\NameResolver;
 use PhpSyntax\{Lexer as CodeLexer, NameForm, SymbolKind, Token, Trivia};
 use PhpSyntax\Nodes\{FileNode, NameNode, UseItemNode};
+use PhpSyntax\Nodes\Scalar\{BooleanNode, NullNode};
 use PhpSyntax\Nodes\Statement\{NamespaceNode, UseNode};
 use function count, in_array, is_array, is_string, strlen;
 
@@ -53,7 +54,7 @@ final class NameReferences
 			$global = $resolver->resolve($name);
 			if (
 				str_contains($global, '\\')
-				|| ($kind === SymbolKind::Constant && in_array(strtolower($global), ['true', 'false', 'null'], true))
+				|| ($kind === SymbolKind::Constant && self::isValue($global))
 			) {
 				continue;
 			}
@@ -301,13 +302,22 @@ final class NameReferences
 
 	/**
 	 * Whether the text written in place of the name is read as a name reaching what it spells: a keyword is not (`match`),
-	 * nor is `Enum` before a word (`use Enum as Base`), and `Namespace\Foo` is a name relative to the namespace.
+	 * nor is `Enum` before a word (`use Enum as Base`), `Namespace\Foo` is a name relative to the namespace, and `true`
+	 * in place of a constant is a value.
 	 */
 	public static function isReadAsName(string $text, NameNode $place): bool
 	{
 		$next = $place->token->getNext();
 		$tokens = new CodeLexer()->tokenize("<?php $text $next?->text", withPositions: false);
-		return $tokens[0]->is([Token::Identifier, Token::NameQualified]);
+		return $tokens[0]->is([Token::Identifier, Token::NameQualified])
+			&& ($place->isDeclaration() || $place->symbolKind !== SymbolKind::Constant || !self::isValue($text));
+	}
+
+
+	/** Whether the bare name of a constant is read as `true`, `false` or `null`. */
+	private static function isValue(string $name): bool
+	{
+		return in_array(strtolower($name), ['true', 'false', 'null'], true);
 	}
 
 
@@ -342,6 +352,11 @@ final class NameReferences
 			$parts = $name->parts;
 			$kind = count($parts) > 1 ? SymbolKind::ClassLike : $name->symbolKind;
 			$used[$kind->name][self::toKey($kind, $parts[0])] = true;
+		}
+
+		// an import can give the name `true` to a constant
+		foreach ([...$scope->find(BooleanNode::class), ...$scope->find(NullNode::class)] as $value) {
+			$used[SymbolKind::Constant->name][$value->token->text] = true;
 		}
 
 		return $used;

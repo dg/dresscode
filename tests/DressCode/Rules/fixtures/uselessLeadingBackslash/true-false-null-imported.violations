@@ -1,0 +1,1 @@
+6: Useless leading backslash of `\null`, because `true`, `false` and `null` are the same in every namespace.
