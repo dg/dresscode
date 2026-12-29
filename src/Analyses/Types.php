@@ -134,10 +134,11 @@ final class Types implements PassAnalysis
 			return;
 		}
 
-		$ast = ($this->parse)();
+		$parse = $this->parse;
 		$this->parse = null;
 		$circular = []; // class => whether its ancestors run in a circle, which leaves the nodes inside it without types
 		try {
+			$ast = $parse();
 			$this->phpstan->resolveScopes($this->path, $this->code, $ast, function (ParserNode $node, Scope $scope) use (&$circular): void {
 				$class = $scope->getClassReflection();
 				if ($class !== null && ($circular[$class->getName()] ??= PhpStan::hasCircularAncestors($class))) {

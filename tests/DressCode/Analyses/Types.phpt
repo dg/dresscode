@@ -477,6 +477,51 @@ test('syntax PHPStan fails on costs the file its types where PHPStan stopped, no
 });
 
 
+/** Fails while PHPStan parses the name `unsupported`, as its own visitors do on syntax they do not support yet. */
+class FailingVisitor extends PhpParser\NodeVisitorAbstract
+{
+	public function enterNode(PhpParser\Node $node): null
+	{
+		return $node instanceof PhpParser\Node\Name && $node->toString() === 'unsupported'
+			? throw new AssertionError('unsupported syntax')
+			: null;
+	}
+}
+
+
+test('syntax the parser of PHPStan fails on costs the file its types, not the rule asking for them', function () {
+	$root = createTempDir('types-parser');
+	file_put_contents("$root/phpstan.neon", <<<'XX'
+		services:
+			-
+				class: FailingVisitor
+				tags: [phpstan.parser.richParserNodeVisitor]
+		XX);
+	$phpstan = new Analyses\PhpStan($root, [$root], "$root/cache");
+	$code = "<?php\n/** @deprecated */\nclass Order {}\n\$s = 'a';\n\$s;\nunsupported();\n";
+	file_put_contents("$root/same.php", $code);
+	file_put_contents("$root/changed.php", "<?php\n");
+	file_put_contents("$root/fixed.php", $code);
+
+	foreach (['same.php', 'changed.php'] as $name) {
+		$file = (new Parser)->parse($code);
+		$types = new Analyses\Types($file, $name, $phpstan);
+		Assert::null($types->failure);
+		$variable = $file->find(VariableNode::class)[1];
+		Assert::same(Tristate::Maybe, $types->isOfType($variable, 'string'));
+		Assert::same('unsupported syntax', $types->failure);
+		Assert::same(Tristate::Maybe, $types->isOfType($variable, 'string'));
+	}
+
+	$file = (new Parser)->parse("<?php\n\$s = 'a';\n\$s;\n");
+	$types = new Analyses\Types($file, 'fixed.php', $phpstan);
+	Assert::same(Tristate::Yes, $types->isOfType($file->find(VariableNode::class)[1], 'string'));
+	Assert::null($types->failure);
+
+	Assert::null($phpstan->findDeclaredDeprecation('Order', "$root/same.php"));
+});
+
+
 test('a failure of the callback is its own, not one of PHPStan', function () {
 	$stubs = __DIR__ . '/fixtures/types/stubs';
 	$path = createTempDir('types-callback') . '/callback.php';

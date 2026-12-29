@@ -192,6 +192,7 @@ final class PhpStan
 	/**
 	 * @return array<Stmt>
 	 * @throws UncompilableCodeException  for code PHP would not compile, two imports under one name
+	 * @throws TypesUnavailableException  when PHPStan fails on the code
 	 */
 	public function parse(string $code): array
 	{
@@ -200,8 +201,10 @@ final class PhpStan
 		assert($parser instanceof Parser);
 		try {
 			return $parser->parseString($code);
-		} catch (\Exception $e) { // dresscode:ignore mistakes.exceptionWhereThrowableBelongs -- an Error is a bug, not code PHP refuses
+		} catch (\Exception $e) { // dresscode:ignore mistakes.exceptionWhereThrowableBelongs -- an Error is no code PHP refuses
 			throw new UncompilableCodeException($e->getMessage(), previous: $e);
+		} catch (\Throwable $e) { // an assertion or a TypeError of PHPStan on syntax it does not support
+			throw new TypesUnavailableException($e->getMessage(), previous: $e);
 		}
 	}
 
@@ -210,7 +213,8 @@ final class PhpStan
 	 * The PHPStan for a text of the file other than the one on the disk, from which PHPStan reads the declarations
 	 * of the file: this one where the text declares the same classes with the same parents, interfaces and traits,
 	 * otherwise one reading the declarations of the file from the text, as the editor mode of PHPStan does. A class
-	 * whose parent another file of the run renamed still has the hierarchy the disk gives it.
+	 * whose parent another file of the run renamed still has the hierarchy the disk gives it, and so do the classes of
+	 * a file PHPStan fails to parse.
 	 * @param  \Closure(): array<Stmt>  $parse  the text parsed, asked only where it is not the disk
 	 */
 	public function deriveFor(string $path, string $code, \Closure $parse): self
@@ -221,13 +225,17 @@ final class PhpStan
 			return $this;
 		}
 
-		$diskHash = hash('xxh128', (string) $disk);
-		if (($this->diskDeclarations[$path][0] ?? null) !== $diskHash) {
-			$ast = $disk === false ? [] : $this->parse($disk);
-			$this->diskDeclarations[$path] = [$diskHash, self::collectDeclarations($ast), self::collectClassLines($ast)];
-		}
+		try {
+			$diskHash = hash('xxh128', (string) $disk);
+			if (($this->diskDeclarations[$path][0] ?? null) !== $diskHash) {
+				$ast = $disk === false ? [] : $this->parse($disk);
+				$this->diskDeclarations[$path] = [$diskHash, self::collectDeclarations($ast), self::collectClassLines($ast)];
+			}
 
-		if ($this->diskDeclarations[$path][1] === self::collectDeclarations($parse())) {
+			if ($this->diskDeclarations[$path][1] === self::collectDeclarations($parse())) {
+				return $this;
+			}
+		} catch (TypesUnavailableException) {
 			return $this;
 		}
 
@@ -448,7 +456,7 @@ final class PhpStan
 		try {
 			$code = @file_get_contents($file); // @ the file may be gone
 			$ast = $code === false ? [] : $this->parse($code);
-		} catch (UncompilableCodeException) {
+		} catch (UncompilableCodeException|TypesUnavailableException) {
 			$ast = []; // a file of a package is no concern of the file of the run
 		}
 
