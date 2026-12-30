@@ -52,6 +52,7 @@ targets:
 	php: '8.2'                              # the oldest version the code runs on; quoted, NEON reads `8.10` as 8.1
 
 typeAnalysis: phpstan                       # the types of the code come from the PHPStan installed beside the tool. Also: none
+phpstanConfig: phpstan.neon                 # the configuration PHPStan runs with, relative to the root; unless said, `phpstan.neon` of the root where there is one
 
 namespaces:                                 # the functions and constants the namespaces of the project declare
 	functions: ['Acme\Shop\{formatPrice, parsePrice}']   # by the full name, or those of one namespace as a group use writes them

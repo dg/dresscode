@@ -144,6 +144,7 @@ final readonly class RunnerFactory
 		$analysedPaths = $resolved->typeAnalysis === null
 			? []
 			: self::resolveAnalysedPaths($config, $root, $this->createFileFinder($resolution));
+		$phpstanConfig = $resolved->typeAnalysis === null ? null : self::findPhpStanConfig($config, $root);
 		if ($resolved->typeAnalysis === 'phpstan') {
 			// one PHPStan reads every file, so it parses the newest syntax an override may target
 			$phpVersion = $resolved->phpVersion;
@@ -160,6 +161,7 @@ final readonly class RunnerFactory
 				$resolution->projectPackages->findPathsAheadOfSupport(),
 				self::findForeignPaths($root),
 				$resolution->projectPackages->findPhpStanExtensions(),
+				$phpstanConfig,
 			);
 			$analyses[Analyses\Types::class] = fn(FileNode $file, string $path) => new Analyses\Types($file, $path, $phpstan);
 		}
@@ -218,7 +220,7 @@ final readonly class RunnerFactory
 					// with the types a result depends on what the rest of the project declares
 					$resolved->typeAnalysis === null ? null : [
 						$resolution->projectPackages->findPathsAheadOfSupport(),
-						self::fingerprintProject($analysedPaths, $config->fileExtensions, $root, $now),
+						self::fingerprintProject($analysedPaths, $config->fileExtensions, $root, $phpstanConfig, $now),
 					],
 				], $resolution->projectPackages),
 				serves: !$refreshCache,
@@ -519,6 +521,23 @@ final readonly class RunnerFactory
 
 
 	/**
+	 * The configuration of PHPStan the project names, null where it names none and PHPStan takes the one in the root.
+	 * @throws ConfigurationException
+	 */
+	private static function findPhpStanConfig(Config $config, string $root): ?string
+	{
+		if ($config->phpstanConfig === null) {
+			return null;
+		}
+
+		$file = Helpers::toAbsolutePath($config->phpstanConfig, $root);
+		return is_file($file)
+			? $file
+			: throw new ConfigurationException("PHPStan configuration file `$file` does not exist.");
+	}
+
+
+	/**
 	 * What the types of a file depend on besides the file itself: the stamp of every file under the analysed paths,
 	 * of the configuration of PHPStan and of the packages installed. A declaration changed anywhere then invalidates
 	 * every result, which costs the cache of a run with the types its use after an edit and keeps a clean verdict true.
@@ -527,12 +546,20 @@ final readonly class RunnerFactory
 	 * @param  list<string>  $analysedPaths
 	 * @param  list<string>  $fileExtensions
 	 */
-	private static function fingerprintProject(array $analysedPaths, array $fileExtensions, string $root, int $now): string
+	private static function fingerprintProject(
+		array $analysedPaths,
+		array $fileExtensions,
+		string $root,
+		?string $phpstanConfig,
+		int $now,
+	): string
 	{
 		$hash = hash_init('xxh128');
-		foreach (['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon', 'vendor/composer/installed.json'] as $name) {
-			$stat = @stat("$root/$name"); // @ an optional file may not exist
-			hash_update($hash, $name . ($stat === false ? '' : '|' . self::stampFile("$root/$name", $stat[9], $stat[7], $now)) . "\n");
+		$names = $phpstanConfig === null ? ['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon'] : [$phpstanConfig];
+		foreach ([...$names, 'vendor/composer/installed.json'] as $name) {
+			$file = Helpers::toAbsolutePath($name, $root);
+			$stat = @stat($file); // @ an optional file may not exist
+			hash_update($hash, $name . ($stat === false ? '' : '|' . self::stampFile($file, $stat[9], $stat[7], $now)) . "\n");
 		}
 
 		// the iterators of SPL rather than Finder: the walk runs at the start of every such run, and the listing of

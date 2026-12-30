@@ -467,7 +467,13 @@ and one line of the configuration does the rest:
 typeAnalysis: phpstan
 ```
 
-That unlocks the rules a style tool cannot otherwise have: the deprecated API of a library rewritten
+A `phpstan.neon` that is not in the root of the project is named by its path, relative to the root:
+
+```neon
+phpstanConfig: tools/phpstan.neon
+```
+
+The types unlock the rules a style tool cannot otherwise have: the deprecated API of a library rewritten
 according to what the variable really is, `UserRepository::class` in place of a string naming an existing
 class, and, once you set `upgrading.classes.Override: required`, `#[\Override]` on a method that overrides a
 method of its parent. PHPStan only answers; it rewrites and reports nothing. Without the key, a decision that
