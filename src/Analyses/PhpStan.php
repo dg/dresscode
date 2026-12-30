@@ -103,6 +103,8 @@ final class PhpStan
 		private readonly array $foreignPaths = [],
 		/** @var list<PhpStanExtension>  the extensions of PHPStan the project has */
 		private readonly array $extensions = [],
+		/** the configuration of PHPStan; without it the one in the root, where there is one */
+		private readonly ?string $configFile = null,
 	) {
 		// PHPStan keys its caches by its version, not by where it is installed, and they hold paths into its archive
 		$this->tempDir = $tempDir . '/' . substr(hash('xxh128', (string) InstalledVersions::getInstallPath('phpstan/phpstan')), 0, 16);
@@ -585,13 +587,8 @@ final class PhpStan
 			return $this->container;
 		}
 
-		$config = null;
-		foreach (self::ConfigFiles as $file) {
-			if (is_file("$this->root/$file")) {
-				$config = "$this->root/$file";
-				break;
-			}
-		}
+		$config = $this->configFile
+			?? array_find(array_map(fn(string $file) => "$this->root/$file", self::ConfigFiles), fn(string $file) => is_file($file));
 
 		// PHPStan finds a class the project lacks by calling the autoloaders over a trapped stream wrapper and invalidates
 		// what opcache compiled of that empty read, which it cannot do in a file cache alone, where every later run finds it

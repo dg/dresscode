@@ -27,6 +27,8 @@ excludePaths: [build, docs/generated]
 fileExtensions: [php, phpt]
 baseline: dresscode-baseline.neon
 cacheDir: temp/dresscode
+typeAnalysis: phpstan
+phpstanConfig: tools/phpstan.neon
 analyses:
 	- Acme\DressCode\Analyses\FunctionCalls
 

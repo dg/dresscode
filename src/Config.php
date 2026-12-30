@@ -95,6 +95,8 @@ final readonly class Config extends Profile
 		array $analyses = [],
 		/** `'phpstan'` takes the types of the code from the PHPStan of the project; without it no rule that needs them runs */
 		public ?string $typeAnalysis = null,
+		/** the configuration of PHPStan the types are taken with, relative to the root; without it `phpstan.neon` of the root */
+		public ?string $phpstanConfig = null,
 		/**
 		 * the address of the page of each rule of the project, `{slug}` standing for its class without the suffix, the first
 		 * letter in lower case

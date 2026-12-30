@@ -80,7 +80,7 @@ final class Catalogue
 	 * @internal
 	 */
 	public const ReservedKeys = [
-		'use', 'typeAnalysis', 'namespaces', 'nameResolution', 'targets', 'paths', 'excludePaths',
+		'use', 'typeAnalysis', 'phpstanConfig', 'namespaces', 'nameResolution', 'targets', 'paths', 'excludePaths',
 		'fileExtensions', 'skipWhen', 'baseline', 'cacheDir', 'rules', 'analyses', 'fixRisky', 'reportOnly', 'severity',
 		'suppressionComments', 'overrides',
 	];

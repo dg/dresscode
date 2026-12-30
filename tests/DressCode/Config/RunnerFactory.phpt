@@ -1237,6 +1237,56 @@ test('a stub the configuration of PHPStan reads outside the analysed paths drops
 });
 
 
+test('the configuration of PHPStan the project names is read in place of the one in the root', function () {
+	$root = createTempDir('runner-factory-phpstan-config');
+	mkdir("$root/src");
+	mkdir("$root/tools");
+	file_put_contents("$root/src/Order.php", "<?php\nnamespace Acme\\Shop;\n\nclass Order\n{\n\tpublic const Paid = 'a';\n}\n");
+	file_put_contents(
+		"$root/tools/Order.stub",
+		"<?php\nnamespace Acme\\Shop;\n\nclass Order\n{\n\t/** @deprecated */\n\tpublic const Paid = 'a';\n}\n",
+	);
+	file_put_contents("$root/x.php", "<?php\n\$a = \\Acme\\Shop\\Order::Paid;\n");
+	file_put_contents("$root/phpstan.neon", "includes:\n\t- missing.neon\n");
+	file_put_contents("$root/tools/stub.neon", "parameters:\n\tstubFiles:\n\t\t- Order.stub\n");
+	file_put_contents("$root/tools/plain.neon", "parameters:\n\tstubFiles: []\n");
+	touch("$root/tools/plain.neon", time() - 20);
+	// the types are an analysis built by a closure, cached only under a file of the configuration
+	file_put_contents("$root/dresscode.neon", '');
+	$run = fn(string $phpstanConfig) => buildRunner(
+		new Config(
+			paths: ['src'],
+			typeAnalysis: 'phpstan',
+			phpstanConfig: $phpstanConfig,
+			cacheDir: "$root/cache",
+			decisions: ['upgrading' => ['declarations' => ['deprecatedMember' => 'forbidden']]],
+		),
+		$root,
+		configFile: "$root/dresscode.neon",
+	)->run(['x.php'], false, new NullReporter);
+
+	$result = $run('tools/plain.neon');
+	Assert::same([], $result->warnings);
+	Assert::same(0, $result->countViolations());
+	Assert::true($run('tools/plain.neon')->files[0]->cached);
+
+	// another configuration, or a change of the same one, drops the cache
+	Assert::same(1, $run('tools/stub.neon')->countViolations());
+	Assert::same(1, $run("$root/tools/stub.neon")->countViolations());
+	Assert::false($run('tools/plain.neon')->files[0]->cached);
+	Assert::true($run('tools/plain.neon')->files[0]->cached);
+	touch("$root/tools/plain.neon", time() - 10);
+	clearstatcache();
+	Assert::false($run('tools/plain.neon')->files[0]->cached);
+
+	Assert::exception(
+		fn() => $run('tools/none.neon'),
+		ConfigurationException::class,
+		'PHPStan configuration file `%a%/tools/none.neon` does not exist.',
+	);
+});
+
+
 test('a helper of the tool the rules stand on is part of the identity by the time its file changed', function () {
 	$root = createTempDir('runner-factory-helpers');
 	file_put_contents("$root/x.php", "<?php\n");
